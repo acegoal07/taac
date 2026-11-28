@@ -1,5 +1,6 @@
 import { Command, ux } from '@oclif/core';
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
+import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 
 import { PreserveFlag } from '../../flags/preserve.js';
@@ -36,7 +37,7 @@ export default class DestroyAll extends Command {
       }
 
       // Read the clusters dir and filter out non folders
-      const clusters = readdirSync(clustersDir)
+      const clusters = (await readdir(clustersDir))
          .map((cluster) => path.join(clustersDir, cluster))
          .filter((cluster) => statSync(cluster).isDirectory())
          .map((cluster) => path.basename(cluster));

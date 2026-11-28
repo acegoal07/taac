@@ -20,7 +20,7 @@ export default class SshInfo extends Command {
       }
 
       // Get cluster SSH connection information
-      const connectionInformation = cluster.connectionInfo();
+      const connectionInformation = await cluster.connectionInfo();
 
       // Output SSH connection information
       this.log(

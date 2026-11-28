@@ -1,7 +1,8 @@
 import { down, exec, type IDockerComposeResult, ps, stop, upAll } from 'docker-compose';
 import { Eta } from 'eta';
 import { randomBytes } from 'node:crypto';
-import { appendFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
+import { appendFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { pathToCLIAssets, pathToCluster } from './paths.js';
@@ -44,17 +45,17 @@ export default class Cluster {
     * Creates the SSH connection information for the cluster
     * @returns The SSH connection information
     */
-   connectionInfo(): {
+   async connectionInfo(): Promise<{
       host: string;
       port: number;
       privateKey: string;
       privateKeyPath: string;
       username: string;
-   } {
+   }> {
       return {
          host: 'localhost',
          port: this.options?.port ?? 2200,
-         privateKey: readFileSync(path.join(this.path, 'cluster_key'), 'utf8'),
+         privateKey: await readFile(path.join(this.path, 'cluster_key'), 'utf8'),
          privateKeyPath: path.join(this.path, 'cluster_key'),
          username: 'dev'
       };
@@ -65,15 +66,15 @@ export default class Cluster {
     * @param options The cluster options
     * @returns Whether or not the creation was successful
     */
-   create(options: ClusterOptions): boolean {
+   async create(options: ClusterOptions): Promise<boolean> {
       try {
          // Reused variables
          const authorizedKeys = path.join(this.path, 'authorized_keys');
 
          // Make required directories
-         mkdirSync(this.path, { recursive: true });
-         mkdirSync(path.join(this.path, 'hostkeys'), { recursive: true });
-         mkdirSync(path.join(this.path, 'conf'), { recursive: true });
+         await mkdir(this.path, { recursive: true });
+         await mkdir(path.join(this.path, 'hostkeys'), { recursive: true });
+         await mkdir(path.join(this.path, 'conf'), { recursive: true });
 
          //  Generate cluster keys
          createKeyPair(authorizedKeys, path.join(this.path, 'cluster_key'));
@@ -83,7 +84,7 @@ export default class Cluster {
             authorizedKeys,
             path.join(this.path, 'hostkeys', 'login_ssh_host_ed25519_key')
          );
-         appendFileSync(path.join(this.path, 'known_hosts'), `login ${loginKeyPair.public}\n`);
+         await appendFile(path.join(this.path, 'known_hosts'), `login ${loginKeyPair.public}\n`);
 
          // Generate database keys
          createKeyPair(
@@ -92,16 +93,21 @@ export default class Cluster {
          );
 
          // Generate node host keys
-         for (let i = 1; i <= options.nodes; i++) {
-            const nodeName = createNodeName(i);
+         await Promise.all(
+            Array.from({ length: options.nodes }, async (_, i) => {
+               const nodeName = createNodeName(i + 1);
 
-            const keyPair = createKeyPair(
-               authorizedKeys,
-               path.join(this.path, 'hostkeys', `${nodeName}_ssh_host_ed25519_key`)
-            );
+               const keyPair = createKeyPair(
+                  authorizedKeys,
+                  path.join(this.path, 'hostkeys', `${nodeName}_ssh_host_ed25519_key`)
+               );
 
-            appendFileSync(path.join(this.path, 'known_hosts'), `${nodeName} ${keyPair.public}\n`);
-         }
+               await appendFile(
+                  path.join(this.path, 'known_hosts'),
+                  `${nodeName} ${keyPair.public}\n`
+               );
+            })
+         );
 
          // Generate key for moving between clusters
          createKeyPair(authorizedKeys, path.join(this.path, 'shared_cluster_key'));
@@ -112,17 +118,17 @@ export default class Cluster {
          });
 
          // Create compose.yaml
-         writeFileSync(path.join(this.path, 'compose.yaml'), eta.render('creation', options));
+         await writeFile(path.join(this.path, 'compose.yaml'), eta.render('creation', options));
 
          // Create docker file
-         writeFileSync(path.join(this.path, 'Dockerfile'), eta.render('compose', options));
+         await writeFile(path.join(this.path, 'Dockerfile'), eta.render('compose', options));
 
          // Copy all required docker files
-         cpSync(pathToCLIAssets(__dirname, 'entrypoint_scripts'), this.path, {
+         await cp(pathToCLIAssets(__dirname, 'entrypoint_scripts'), this.path, {
             recursive: true
          });
 
-         cpSync(
+         await cp(
             pathToCLIAssets(__dirname, 'setup_scripts'),
             path.join(this.path, 'setup_scripts'),
             {
@@ -131,22 +137,22 @@ export default class Cluster {
          );
 
          // Generate cluster configs
-         writeFileSync(
+         await writeFile(
             path.join(this.path, 'conf', 'slurm.conf'),
             eta.render('slurmconf', options)
          );
          if (options.database) {
-            writeFileSync(
+            await writeFile(
                path.join(this.path, 'conf', 'slurmdbd.conf'),
                eta.render('slurmdbd', options)
             );
          }
 
          // Create cluster information file
-         writeFileSync(path.join(this.path, 'info.json'), JSON.stringify(options));
+         await writeFile(path.join(this.path, 'info.json'), JSON.stringify(options));
 
          // Generate munge key
-         writeFileSync(path.join(this.path, 'munge.key'), randomBytes(256));
+         await writeFile(path.join(this.path, 'munge.key'), randomBytes(256));
 
          // Set the class information
          this.options = options;
@@ -155,7 +161,7 @@ export default class Cluster {
       } catch (error) {
          console.log(error);
 
-         rmSync(this.path, {
+         await rm(this.path, {
             force: true,
             recursive: true
          });
@@ -179,7 +185,7 @@ export default class Cluster {
 
          if (!shouldPreserveFiles) {
             // Delete it's folder
-            rmSync(this.path, {
+            await rm(this.path, {
                force: true,
                recursive: true
             });

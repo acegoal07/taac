@@ -48,7 +48,7 @@ export default class ClusterDuplicate extends Command {
       }
 
       // Create cluster
-      if (destinationCluster.create(clusterData)) {
+      if (await destinationCluster.create(clusterData)) {
          // Success spinner
          ux.action.stop(ux.colorize('green', 'successful'));
 

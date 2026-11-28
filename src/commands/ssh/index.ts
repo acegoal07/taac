@@ -14,25 +14,39 @@ export default class SSHIndex extends Command {
       const { args } = await this.parse(SSHIndex);
 
       // Check whether docker is running
+      this.log();
+      ux.action.start('Checking docker');
+
       if (!(await dockerUp())) {
+         ux.action.stop(ux.colorize('red', 'Down'));
          this.error(ux.colorize('red', 'Docker needs to be running'));
       }
+
+      ux.action.stop(ux.colorize('green', 'Running'));
 
       // Get cluster
       const cluster = new Cluster(args.name);
 
       // Checks whether the cluster exists
+      ux.action.start('Checking cluster');
+
       if (!cluster.exists()) {
+         ux.action.stop(ux.colorize('yellow', 'Not Found'));
          this.error(ux.colorize('yellow', 'No cluster with that name exists'));
       }
 
       // Check that the cluster is running
       if (!(await cluster.isUp())) {
+         ux.action.stop(ux.colorize('red', 'Not Running'));
          this.error(ux.colorize('red', 'The cluster needs to running to be able to SSH into it'));
       }
 
+      ux.action.stop(ux.colorize('green', 'Complete'));
+      this.log();
+
       // Get SHH client
       const conn = new Client();
+      const connectionInfo = await cluster.connectionInfo();
 
       // Handle SSH client
       await new Promise<void>((resolve, reject) => {
@@ -75,7 +89,7 @@ export default class SSHIndex extends Command {
          conn.on('error', reject);
 
          // Connect to SSH
-         conn.connect(cluster.connectionInfo());
+         conn.connect(connectionInfo);
       });
    }
 }

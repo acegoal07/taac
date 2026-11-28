@@ -89,7 +89,7 @@ export default class ClusterEdit extends Command {
 
       // Create updated cluster
       ux.action.start('Updating cluster with new options');
-      if (cluster.create(updatedCluster)) {
+      if (await cluster.create(updatedCluster)) {
          ux.action.stop(ux.colorize('green', 'Successful'));
       } else {
          ux.action.stop(ux.colorize('red', 'Failed'));

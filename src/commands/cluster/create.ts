@@ -42,7 +42,7 @@ export default class ClusterCreate extends Command {
 
       // Create cluster
       if (
-         cluster.create({
+         await cluster.create({
             commands: flags.commands,
             cpus: flags.cpus,
             database: flags.database,
