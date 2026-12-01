@@ -29,10 +29,15 @@ export default class DestroyIndex extends Command {
       // Get cluster
       const cluster = new Cluster(args.name);
 
-      // Check that the cluster exits
+      // Checks whether the cluster exists
+      ux.action.start('Checking cluster');
+
       if (!cluster.exists()) {
-         this.error(ux.colorize('yellow', `${cluster.name} isn't a cluster that exists`));
+         ux.action.stop(ux.colorize('yellow', 'Not Found'));
+         this.error(ux.colorize('yellow', 'No cluster with that name exists'));
       }
+
+      ux.action.stop(ux.colorize('green', 'Complete'));
 
       // Destroy and delete cluster
       ux.action.start(`Destroying ${cluster.name}${flags.preserve ? '' : " and it's files"}`);

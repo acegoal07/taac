@@ -15,9 +15,15 @@ export default class SshInfo extends Command {
       const cluster = new Cluster(args.name);
 
       // Checks whether the cluster exists
+      this.log();
+      ux.action.start('Checking cluster');
+
       if (!cluster.exists()) {
+         ux.action.stop(ux.colorize('yellow', 'Not Found'));
          this.error(ux.colorize('yellow', 'No cluster with that name exists'));
       }
+
+      ux.action.stop(ux.colorize('green', 'Complete'));
 
       // Get cluster SSH connection information
       const connectionInformation = await cluster.connectionInfo();
