@@ -1,12 +1,12 @@
 import { Flags } from '@oclif/core';
 
-/**
- * Port flag
- */
-export const PortFlag = Flags.integer({
-   char: 'p',
-   default: 2200,
-   description: 'Which port to use for the SSH',
-   max: 2300,
-   min: 2200
-});
+export const portFlag = (
+   options: { default?: number; description?: string; max?: number; min?: number } = {}
+) =>
+   Flags.integer({
+      char: 'p',
+      default: options.default,
+      description: options.description ?? 'Which port to use for the SSH',
+      max: options.max,
+      min: options.max
+   });

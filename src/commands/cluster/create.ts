@@ -1,28 +1,38 @@
 import { Command, ux } from '@oclif/core';
 
-import { CommandsFlag } from '../../flags/commands.js';
-import { CPUsFlag } from '../../flags/cpus.js';
-import { DatabaseFlag } from '../../flags/database.js';
-import { MemoryFlag } from '../../flags/memory.js';
-import { ModuleFlag } from '../../flags/module.js';
-import { NameFlag } from '../../flags/name.js';
-import { NodesFlag } from '../../flags/nodes.js';
-import { PackagesFlag } from '../../flags/packages.js';
-import { PortFlag } from '../../flags/port.js';
+import {
+   commandsFlag,
+   cpusFlag,
+   databaseFlag,
+   memoryFlag,
+   moduleFlag,
+   nameFlag,
+   nodesFlag,
+   packagesFlag,
+   portFlag
+} from '../../flags/index.js';
 import Cluster from '../../lib/cluster.js';
 
 export default class ClusterCreate extends Command {
    static override readonly description = 'Creates a clusters using the flags provided';
    static override readonly flags = {
-      commands: CommandsFlag,
-      cpus: CPUsFlag,
-      database: DatabaseFlag,
-      memory: MemoryFlag,
-      module: ModuleFlag,
-      name: NameFlag,
-      nodes: NodesFlag,
-      packages: PackagesFlag,
-      port: PortFlag
+      commands: commandsFlag(),
+      cpus: cpusFlag(),
+      database: databaseFlag(),
+      memory: memoryFlag(),
+      module: moduleFlag(),
+      name: nameFlag(),
+      nodes: nodesFlag({
+         default: 1,
+         max: 5,
+         min: 1
+      }),
+      packages: packagesFlag(),
+      port: portFlag({
+         default: 2200,
+         max: 2300,
+         min: 2200
+      })
    };
 
    public async run(): Promise<void> {
@@ -42,7 +52,7 @@ export default class ClusterCreate extends Command {
 
       // Create cluster
       if (
-         cluster.create({
+         await cluster.create({
             commands: flags.commands,
             cpus: flags.cpus,
             database: flags.database,

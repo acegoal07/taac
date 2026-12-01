@@ -1,30 +1,40 @@
 import { Command, ux } from '@oclif/core';
 
-import { NameArg } from '../../args/name.js';
-import { CommandsFlag } from '../../flags/commands.js';
-import { CPUsFlag } from '../../flags/cpus.js';
-import { DatabaseFlag } from '../../flags/database.js';
-import { MemoryFlag } from '../../flags/memory.js';
-import { ModuleFlag } from '../../flags/module.js';
-import { NodesFlag } from '../../flags/nodes.js';
-import { PackagesFlag } from '../../flags/packages.js';
-import { PortFlag } from '../../flags/port.js';
+import { nameArg } from '../../args/index.js';
+import {
+   commandsFlag,
+   cpusFlag,
+   databaseFlag,
+   memoryFlag,
+   moduleFlag,
+   nodesFlag,
+   packagesFlag,
+   portFlag
+} from '../../flags/index.js';
 import Cluster, { type ClusterOptions } from '../../lib/cluster.js';
 import { dockerUp } from '../../lib/util.js';
 
 export default class ClusterEdit extends Command {
-   static override readonly args = { name: NameArg };
+   static override readonly args = { name: nameArg() };
 
    static override readonly description = "Edit's a taac cluster";
    static override readonly flags = {
-      commands: CommandsFlag,
-      cpus: CPUsFlag,
-      database: DatabaseFlag,
-      memory: MemoryFlag,
-      module: ModuleFlag,
-      nodes: NodesFlag,
-      packages: PackagesFlag,
-      port: PortFlag
+      commands: commandsFlag(),
+      cpus: cpusFlag(),
+      database: databaseFlag(),
+      memory: memoryFlag(),
+      module: moduleFlag(),
+      nodes: nodesFlag({
+         default: 1,
+         max: 5,
+         min: 1
+      }),
+      packages: packagesFlag(),
+      port: portFlag({
+         default: 2200,
+         max: 2300,
+         min: 2200
+      })
    };
 
    public async run(): Promise<void> {
@@ -89,7 +99,7 @@ export default class ClusterEdit extends Command {
 
       // Create updated cluster
       ux.action.start('Updating cluster with new options');
-      if (cluster.create(updatedCluster)) {
+      if (await cluster.create(updatedCluster)) {
          ux.action.stop(ux.colorize('green', 'Successful'));
       } else {
          ux.action.stop(ux.colorize('red', 'Failed'));

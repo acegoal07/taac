@@ -46,3 +46,28 @@ export async function dockerUp(): Promise<boolean> {
       return false;
    }
 }
+
+/**
+ * Validates the clusters name
+ * @param value The name to validate
+ * @returns The validated name
+ */
+export function validateName(value: string): string {
+   const trimmed = value.trim();
+
+   if (trimmed.length === 0) {
+      throw new Error('The name cannot be empty');
+   }
+
+   if (trimmed.length > 25) {
+      throw new Error('The name cannot be more than 25 characters');
+   }
+
+   if (!/^[a-zA-Z0-9_ \-]+$/v.test(trimmed)) {
+      throw new Error(
+         'The name may only contain letters, numbers, spaces, hyphens, and underscores'
+      );
+   }
+
+   return trimmed;
+}

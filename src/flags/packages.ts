@@ -1,12 +1,12 @@
 import { Flags } from '@oclif/core';
 
-/**
- * Extras flag
- */
-export const PackagesFlag = Flags.string({
-   char: 'e',
-   default: [],
-   delimiter: ',',
-   description: 'A command separated list of packages to install when setting up the cluster',
-   multiple: true
-});
+export const packagesFlag = (options: { default?: string[]; description?: string } = {}) =>
+   Flags.string({
+      char: 'e',
+      default: options.default ?? [],
+      delimiter: ',',
+      description:
+         options.description ??
+         'A command separated list of packages to install when setting up the cluster',
+      multiple: true
+   });

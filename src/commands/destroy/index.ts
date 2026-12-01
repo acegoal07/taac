@@ -1,16 +1,16 @@
 import { Command, ux } from '@oclif/core';
 
-import { NameArg } from '../../args/name.js';
-import { PreserveFlag } from '../../flags/preserve.js';
+import { nameArg } from '../../args/index.js';
+import { preserveFlag } from '../../flags/preserve.js';
 import Cluster from '../../lib/cluster.js';
 import { dockerUp } from '../../lib/util.js';
 
 export default class DestroyIndex extends Command {
-   static override readonly args = { name: NameArg };
+   static override readonly args = { name: nameArg() };
 
    static override readonly description = 'Destroys a specific taac cluster';
 
-   static override readonly flags = { preserve: PreserveFlag };
+   static override readonly flags = { preserve: preserveFlag() };
 
    public async run(): Promise<void> {
       const { args, flags } = await this.parse(DestroyIndex);
@@ -29,10 +29,15 @@ export default class DestroyIndex extends Command {
       // Get cluster
       const cluster = new Cluster(args.name);
 
-      // Check that the cluster exits
+      // Checks whether the cluster exists
+      ux.action.start('Checking cluster');
+
       if (!cluster.exists()) {
-         this.error(ux.colorize('yellow', `${cluster.name} isn't a cluster that exists`));
+         ux.action.stop(ux.colorize('yellow', 'Not Found'));
+         this.error(ux.colorize('yellow', 'No cluster with that name exists'));
       }
+
+      ux.action.stop(ux.colorize('green', 'Complete'));
 
       // Destroy and delete cluster
       ux.action.start(`Destroying ${cluster.name}${flags.preserve ? '' : " and it's files"}`);

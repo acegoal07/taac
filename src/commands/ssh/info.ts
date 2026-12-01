@@ -1,10 +1,10 @@
 import { Command, ux } from '@oclif/core';
 
-import { NameArg } from '../../args/name.js';
+import { nameArg } from '../../args/index.js';
 import Cluster from '../../lib/cluster.js';
 
 export default class SshInfo extends Command {
-   static override readonly args = { name: NameArg };
+   static override readonly args = { name: nameArg() };
 
    static override readonly description = 'Get taac cluster SSH information';
 
@@ -15,12 +15,18 @@ export default class SshInfo extends Command {
       const cluster = new Cluster(args.name);
 
       // Checks whether the cluster exists
+      this.log();
+      ux.action.start('Checking cluster');
+
       if (!cluster.exists()) {
+         ux.action.stop(ux.colorize('yellow', 'Not Found'));
          this.error(ux.colorize('yellow', 'No cluster with that name exists'));
       }
 
+      ux.action.stop(ux.colorize('green', 'Complete'));
+
       // Get cluster SSH connection information
-      const connectionInformation = cluster.connectionInfo();
+      const connectionInformation = await cluster.connectionInfo();
 
       // Output SSH connection information
       this.log(

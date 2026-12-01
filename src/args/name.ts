@@ -1,28 +1,38 @@
 import { Args } from '@oclif/core';
 
-/**
- * Name arg
- */
-export const NameArg = Args.string({
-   description: 'The name of the cluster',
-   async parse(value) {
-      const trimmed = value.trim();
+import { validateName } from '../lib/util.js';
 
-      if (trimmed.length === 0) {
-         throw new Error('The name cannot be empty');
-      }
+type NameArgOptions = {
+   description?: string;
+   required?: boolean;
+};
 
-      if (trimmed.length > 25) {
-         throw new Error('The name cannot be more than 25 characters');
-      }
+const requiredNameArg = (description: string) =>
+   Args.string({
+      description,
+      parse: async (value) => validateName(value),
+      required: true
+   });
 
-      if (!/^[a-zA-Z0-9_ \-]+$/v.test(trimmed)) {
-         throw new Error(
-            'The name may only contain letters, numbers, spaces, hyphens, and underscores'
-         );
-      }
+const optionalNameArg = (description: string) =>
+   Args.string({
+      description,
+      parse: async (value) => validateName(value),
+      required: false
+   });
 
-      return trimmed;
-   },
-   required: true
-});
+type RequiredNameArg = ReturnType<typeof requiredNameArg>;
+type OptionalNameArg = ReturnType<typeof optionalNameArg>;
+
+export function nameArg(options?: NameArgOptions & { required?: true }): RequiredNameArg;
+export function nameArg(options: NameArgOptions & { required: false }): OptionalNameArg;
+
+export function nameArg(options: NameArgOptions = {}): OptionalNameArg | RequiredNameArg {
+   const description = options.description ?? 'The name of the cluster';
+
+   if (options.required === false) {
+      return optionalNameArg(description);
+   }
+
+   return requiredNameArg(description);
+}

@@ -74,9 +74,10 @@ npm i -g @acegoal07/taac
 - `taac cluster:start <cluster_name>`: Start a specific cluster
 - `taac cluster:stop <cluster_name>`: Stop a specific cluster
 - `taac destroy:all`: Destroy all clusters
-   - `--preserve`: Preserve the clusters file so it can be used to recreate the clusters later
+   - `--preserve`: Preserve the clusters file so it can be used to recreate the clusters later§
 - `taac destroy <cluster_name>`: Destroy a specific cluster
    - `--preserve`: Preserve the clusters file so it can be used to recreate the clusters later
 - `taac ssh <cluster_name>`: SSH into a specific cluster
+- `taac ssh:forward <cluster_name> <remote_port>`: Forward a local port to a remote port in a specific cluster
 - `taac ssh:info <cluster_name>`: Get SSH connection information for a specific cluster
 - `taac list`: List all available clusters

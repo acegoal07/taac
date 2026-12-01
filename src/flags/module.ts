@@ -1,11 +1,15 @@
 import { Flags } from '@oclif/core';
 
-/**
- * Module flag
- */
-export const ModuleFlag = Flags.string({
-   char: 'l',
-   default: 'lmod',
-   description: 'The module loader type to use in the cluster',
-   options: ['lmod', 'em']
-});
+export const moduleFlag = (
+   options: {
+      default?: string;
+      description?: string;
+      options?: string[];
+   } = {}
+) =>
+   Flags.string({
+      char: 'l',
+      default: options.default ?? 'lmod',
+      description: options.description ?? 'The module loader type to use in the cluster',
+      options: options.options ?? ['lmod', 'em']
+   });
