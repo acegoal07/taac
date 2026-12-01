@@ -1,11 +1,11 @@
 import { Command, ux } from '@oclif/core';
 
-import { NameArg } from '../../args/name.js';
+import { nameArg } from '../../args/index.js';
 import Cluster from '../../lib/cluster.js';
 import { dockerUp } from '../../lib/util.js';
 
 export default class ClusterStop extends Command {
-   static override readonly args = { name: NameArg };
+   static override readonly args = { name: nameArg() };
 
    static override readonly description = 'Stops a running taac cluster';
 

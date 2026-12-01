@@ -3,7 +3,7 @@ import { existsSync, statSync } from 'node:fs';
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 
-import { PreserveFlag } from '../../flags/preserve.js';
+import { preserveFlag } from '../../flags/preserve.js';
 import Cluster from '../../lib/cluster.js';
 import { pathToCluster } from '../../lib/paths.js';
 import { dockerUp } from '../../lib/util.js';
@@ -12,7 +12,7 @@ export default class DestroyAll extends Command {
    static override readonly description =
       'Destroys all the docker clusters that have been created using the tool';
 
-   static override readonly flags = { preserve: PreserveFlag };
+   static override readonly flags = { preserve: preserveFlag() };
 
    public async run(): Promise<void> {
       const { flags } = await this.parse(DestroyAll);

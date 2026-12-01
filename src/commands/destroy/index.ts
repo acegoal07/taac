@@ -1,16 +1,16 @@
 import { Command, ux } from '@oclif/core';
 
-import { NameArg } from '../../args/name.js';
-import { PreserveFlag } from '../../flags/preserve.js';
+import { nameArg } from '../../args/index.js';
+import { preserveFlag } from '../../flags/preserve.js';
 import Cluster from '../../lib/cluster.js';
 import { dockerUp } from '../../lib/util.js';
 
 export default class DestroyIndex extends Command {
-   static override readonly args = { name: NameArg };
+   static override readonly args = { name: nameArg() };
 
    static override readonly description = 'Destroys a specific taac cluster';
 
-   static override readonly flags = { preserve: PreserveFlag };
+   static override readonly flags = { preserve: preserveFlag() };
 
    public async run(): Promise<void> {
       const { args, flags } = await this.parse(DestroyIndex);

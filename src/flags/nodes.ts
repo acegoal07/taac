@@ -1,12 +1,12 @@
 import { Flags } from '@oclif/core';
 
-/**
- * Nodes flag
- */
-export const NodesFlag = Flags.integer({
-   char: 'k',
-   default: 1,
-   description: 'How many nodes to give to the cluster',
-   max: 5,
-   min: 1
-});
+export const nodesFlag = (
+   options: { default?: number; description?: string; max?: number; min?: number } = {}
+) =>
+   Flags.integer({
+      char: 'k',
+      default: options.default,
+      description: 'How many nodes to give to the cluster',
+      max: options.max,
+      min: options.min
+   });

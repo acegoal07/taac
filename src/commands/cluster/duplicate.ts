@@ -1,16 +1,16 @@
-import { Args, Command, ux } from '@oclif/core';
+import { Command, ux } from '@oclif/core';
 
-import { NameArg } from '../../args/name.js';
+import { nameArg } from '../../args/index.js';
 import Cluster, { type ClusterOptions } from '../../lib/cluster.js';
 
 export default class ClusterDuplicate extends Command {
    static override readonly args = {
-      target: NameArg,
+      target: nameArg({
+         description: 'The name of the cluster to duplicate'
+      }),
       // eslint-disable-next-line perfectionist/sort-objects
-      destination: Args.string({
-         ...NameArg,
-         description: 'The name of the duplicate cluster',
-         required: true
+      destination: nameArg({
+         description: 'The name of the duplicate cluster'
       })
    };
 

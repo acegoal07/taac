@@ -1,12 +1,11 @@
 import { Command, ux } from '@oclif/core';
 
-import { CommandArg } from '../../args/command.js';
-import { NameArg } from '../../args/name.js';
+import { commandArg, nameArg } from '../../args/index.js';
 import Cluster from '../../lib/cluster.js';
 
 export default class ClusterCreate extends Command {
    // eslint-disable-next-line perfectionist/sort-objects
-   static override readonly args = { name: NameArg, command: CommandArg };
+   static override readonly args = { name: nameArg(), command: commandArg() };
 
    static override readonly description = 'Execute a command on the clusters login node';
 

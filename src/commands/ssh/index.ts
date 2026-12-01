@@ -1,12 +1,12 @@
 import { Command, ux } from '@oclif/core';
 import { Client } from 'ssh2';
 
-import { NameArg } from '../../args/name.js';
+import { nameArg } from '../../args/index.js';
 import Cluster from '../../lib/cluster.js';
 import { dockerUp } from '../../lib/util.js';
 
 export default class SSHIndex extends Command {
-   static override readonly args = { name: NameArg };
+   static override readonly args = { name: nameArg() };
 
    static override readonly description = 'SSH into a running taac clusters';
 

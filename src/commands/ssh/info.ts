@@ -1,10 +1,10 @@
 import { Command, ux } from '@oclif/core';
 
-import { NameArg } from '../../args/name.js';
+import { nameArg } from '../../args/index.js';
 import Cluster from '../../lib/cluster.js';
 
 export default class SshInfo extends Command {
-   static override readonly args = { name: NameArg };
+   static override readonly args = { name: nameArg() };
 
    static override readonly description = 'Get taac cluster SSH information';
 
