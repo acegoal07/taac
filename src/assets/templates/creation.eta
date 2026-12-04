@@ -55,7 +55,7 @@ services:
          - cluster
 
 
-<% for (let i = 1; i <= it.nodes; i++) { %>
+<% for (let i = 1; i <= it.nodes.length; i++) { %>
    node<%= String(i).padStart(2, "0") %>:
       build:
          context: .
@@ -70,8 +70,8 @@ services:
          login:
             condition: service_healthy
 
-      mem_limit: <%= it.memory %>m
-      cpus: <%= it.cpus %>
+      mem_limit: <%= it.nodes[i].memory %>m
+      cpus: <%= it.nodes[i].cpus %>
 
       environment:
          MODULE_FRAMEWORK: <%= it.module %>

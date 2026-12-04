@@ -11,14 +11,17 @@ import { createKeyPair, createNodeName } from './util.js';
 /**
  * The options that are available within a cluster
  */
+export type NodeOptions = {
+   cpus: number;
+   memory: number;
+};
+
 export type ClusterOptions = {
    commands: string[];
-   cpus: number;
    database: boolean;
-   memory: number;
    module: string;
    name: string;
-   nodes: number;
+   nodes: NodeOptions[];
    packages: string[];
    port: number;
 };
@@ -94,7 +97,7 @@ export default class Cluster {
 
          // Generate node host keys
          await Promise.all(
-            Array.from({ length: options.nodes }, async (_, i) => {
+            Array.from({ length: options.nodes.length }, async (_, i) => {
                const nodeName = createNodeName(i + 1);
 
                const keyPair = createKeyPair(

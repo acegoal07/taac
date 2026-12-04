@@ -54,12 +54,10 @@ export default class ClusterCreate extends Command {
       if (
          await cluster.create({
             commands: flags.commands,
-            cpus: flags.cpus,
             database: flags.database,
-            memory: flags.memory,
             module: flags.module,
             name: flags.name,
-            nodes: flags.nodes,
+            nodes: [{ cpus: 1, memory: 1024 }],
             packages: flags.packages,
             port: flags.port
          })

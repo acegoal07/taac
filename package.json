@@ -43,7 +43,8 @@
       "dockerode": "^5.0.1",
       "env-paths": "^4",
       "eta": "^4.6.0",
-      "ssh2": "^1.17.0"
+      "ssh2": "^1.17.0",
+      "zod": "^4.6.7"
    },
    "devDependencies": {
       "@eslint/config-helpers": "^0.7.0",
