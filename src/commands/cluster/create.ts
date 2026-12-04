@@ -11,27 +11,32 @@ import {
    packagesFlag,
    portFlag
 } from '../../flags/index.js';
+import { clusterOptions } from '../../lib/cluster-options.js';
 import Cluster from '../../lib/cluster.js';
 
 export default class ClusterCreate extends Command {
    static override readonly description = 'Creates a clusters using the flags provided';
    static override readonly flags = {
       commands: commandsFlag(),
-      cpus: cpusFlag(),
+      cpus: cpusFlag({
+         default: clusterOptions.defaults.cpus
+      }),
       database: databaseFlag(),
-      memory: memoryFlag(),
-      module: moduleFlag(),
-      name: nameFlag(),
+      memory: memoryFlag({
+         default: clusterOptions.defaults.memory
+      }),
+      module: moduleFlag({
+         default: clusterOptions.defaults.module
+      }),
+      name: nameFlag({
+         default: clusterOptions.defaults.name
+      }),
       nodes: nodesFlag({
-         default: 1,
-         max: 5,
-         min: 1
+         default: clusterOptions.defaults.nodes
       }),
       packages: packagesFlag(),
       port: portFlag({
-         default: 2200,
-         max: 2300,
-         min: 2200
+         default: clusterOptions.defaults.port
       })
    };
 

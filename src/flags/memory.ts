@@ -1,12 +1,13 @@
 import { Flags } from '@oclif/core';
 
+import { clusterOptions } from '../lib/cluster-options.js';
+
 export const memoryFlag = (
-   options: { default?: number; description?: string; max?: number; min?: number } = {}
+   options: { default?: number; description?: string; min?: number } = {}
 ) =>
    Flags.integer({
       char: 'm',
-      default: options.default ?? 1024,
+      default: options.default,
       description: options.description ?? 'How much memory will be given to each node',
-      max: options.min ?? 4096,
-      min: options.max ?? 1024
+      min: options.min ?? clusterOptions.min.memory
    });
