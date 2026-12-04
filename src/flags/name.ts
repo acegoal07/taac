@@ -5,7 +5,7 @@ import { validateName } from '../lib/util.js';
 export const nameFlag = (options: { default?: string; description?: string } = {}) =>
    Flags.string({
       char: 'n',
-      default: options.default ?? 'taac',
+      default: options.default,
       description: options.description ?? 'The name of the cluster',
       parse: async (value) => validateName(value)
    });

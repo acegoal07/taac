@@ -24,17 +24,9 @@ export default class ClusterEdit extends Command {
       database: databaseFlag(),
       memory: memoryFlag(),
       module: moduleFlag(),
-      nodes: nodesFlag({
-         default: 1,
-         max: 5,
-         min: 1
-      }),
+      nodes: nodesFlag(),
       packages: packagesFlag(),
-      port: portFlag({
-         default: 2200,
-         max: 2300,
-         min: 2200
-      })
+      port: portFlag()
    };
 
    public async run(): Promise<void> {
