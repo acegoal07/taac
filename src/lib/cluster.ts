@@ -118,10 +118,10 @@ export default class Cluster {
          });
 
          // Create compose.yaml
-         await writeFile(path.join(this.path, 'compose.yaml'), eta.render('creation', options));
+         await writeFile(path.join(this.path, 'compose.yaml'), eta.render('compose', options));
 
          // Create docker file
-         await writeFile(path.join(this.path, 'Dockerfile'), eta.render('compose', options));
+         await writeFile(path.join(this.path, 'dockerfile'), eta.render('dockerfile', options));
 
          // Copy all required docker files
          await cp(pathToCLIAssets(__dirname, 'entrypoint_scripts'), this.path, {
