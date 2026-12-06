@@ -5,6 +5,7 @@ import path from 'node:path';
 
 import { preserveFlag } from '../../flags/preserve.js';
 import { checkDocker } from '../../lib/checkers.js';
+import { clusterOptions } from '../../lib/cluster-options.js';
 import Cluster from '../../lib/cluster.js';
 import { pathToCluster } from '../../lib/paths.js';
 
@@ -12,7 +13,9 @@ export default class DestroyAll extends Command {
    static override readonly description =
       'Destroys all the docker clusters that have been created using the tool';
 
-   static override readonly flags = { preserve: preserveFlag() };
+   static override readonly flags = {
+      preserve: preserveFlag({ default: clusterOptions.defaults.preserve })
+   };
 
    public async run(): Promise<void> {
       const { flags } = await this.parse(DestroyAll);
@@ -23,11 +26,13 @@ export default class DestroyAll extends Command {
       await checkDocker(this);
 
       // Get the path to the cluster folder
+      ux.action.start('Collecting clusters');
       const clustersDir = pathToCluster();
 
       // Check to see if the cluster dir exists
       if (!existsSync(clustersDir)) {
-         this.error(ux.colorize('yellow', 'No clusters exists'));
+         ux.action.stop(ux.colorize('yellow', 'None found'));
+         this.error(ux.colorize('yellow', 'No clusters exist'));
       }
 
       // Read the clusters dir and filter out non folders
@@ -35,6 +40,8 @@ export default class DestroyAll extends Command {
          .map((cluster) => path.join(clustersDir, cluster))
          .filter((cluster) => statSync(cluster).isDirectory())
          .map((cluster) => path.basename(cluster));
+
+      ux.action.stop(ux.colorize('green', 'Complete'));
 
       // Handle deleting the containers and removing their files
       ux.action.start('Removing clusters');

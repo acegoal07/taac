@@ -3,6 +3,7 @@ import { Command, ux } from '@oclif/core';
 import { nameArg } from '../../args/index.js';
 import { preserveFlag } from '../../flags/preserve.js';
 import { checkCluster, checkDocker } from '../../lib/checkers.js';
+import { clusterOptions } from '../../lib/cluster-options.js';
 import Cluster from '../../lib/cluster.js';
 
 export default class DestroyIndex extends Command {
@@ -10,7 +11,9 @@ export default class DestroyIndex extends Command {
 
    static override readonly description = 'Destroys a specific taac cluster';
 
-   static override readonly flags = { preserve: preserveFlag() };
+   static override readonly flags = {
+      preserve: preserveFlag({ default: clusterOptions.defaults.preserve })
+   };
 
    public async run(): Promise<void> {
       const { args, flags } = await this.parse(DestroyIndex);

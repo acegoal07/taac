@@ -12,6 +12,7 @@ import {
    portFlag
 } from '../../flags/index.js';
 import { checkCluster, checkDocker } from '../../lib/checkers.js';
+import { clusterOptions } from '../../lib/cluster-options.js';
 import Cluster, { type ClusterOptions } from '../../lib/cluster.js';
 
 export default class ClusterEdit extends Command {
@@ -20,13 +21,24 @@ export default class ClusterEdit extends Command {
    static override readonly description = "Edit's a taac cluster";
    static override readonly flags = {
       commands: commandsFlag(),
-      cpus: cpusFlag(),
+      cpus: cpusFlag({
+         min: clusterOptions.min.cpus
+      }),
       database: databaseFlag(),
-      memory: memoryFlag(),
-      module: moduleFlag(),
-      nodes: nodesFlag(),
+      memory: memoryFlag({
+         min: clusterOptions.min.memory
+      }),
+      module: moduleFlag({
+         options: clusterOptions.choices.module
+      }),
+      nodes: nodesFlag({
+         min: clusterOptions.min.nodes
+      }),
       packages: packagesFlag(),
-      port: portFlag()
+      port: portFlag({
+         max: clusterOptions.max.port,
+         min: clusterOptions.min.port
+      })
    };
 
    public async run(): Promise<void> {

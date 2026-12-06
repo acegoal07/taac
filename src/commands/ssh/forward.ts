@@ -12,6 +12,7 @@ export default class SshForward extends Command {
       name: nameArg(),
       port: portArg({
          description: 'The port number forwarded from the cluster ',
+         max: 65_535,
          min: 1
       })
    };
@@ -21,6 +22,7 @@ export default class SshForward extends Command {
    static override readonly flags = {
       port: portFlag({
          description: 'The destination port for the forwarding',
+         max: 65_535,
          min: 1
       })
    };
