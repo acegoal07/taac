@@ -4,9 +4,9 @@ import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 
 import { preserveFlag } from '../../flags/preserve.js';
+import { checkDocker } from '../../lib/checkers.js';
 import Cluster from '../../lib/cluster.js';
 import { pathToCluster } from '../../lib/paths.js';
-import { dockerUp } from '../../lib/util.js';
 
 export default class DestroyAll extends Command {
    static override readonly description =
@@ -17,16 +17,10 @@ export default class DestroyAll extends Command {
    public async run(): Promise<void> {
       const { flags } = await this.parse(DestroyAll);
 
-      // Check whether docker is running
       this.log();
-      ux.action.start('Checking docker');
 
-      if (!(await dockerUp())) {
-         ux.action.stop(ux.colorize('red', 'Down'));
-         this.error(ux.colorize('red', 'Docker needs to be running'));
-      }
-
-      ux.action.stop(ux.colorize('green', 'Running'));
+      // Check whether docker is running
+      await checkDocker(this);
 
       // Get the path to the cluster folder
       const clustersDir = pathToCluster();

@@ -1,6 +1,7 @@
-import { Command, ux } from '@oclif/core';
+import { Command } from '@oclif/core';
 
 import { nameArg } from '../../args/index.js';
+import { checkCluster } from '../../lib/checkers.js';
 import Cluster from '../../lib/cluster.js';
 
 export default class SshInfo extends Command {
@@ -11,19 +12,13 @@ export default class SshInfo extends Command {
    public async run(): Promise<void> {
       const { args } = await this.parse(SshInfo);
 
+      this.log();
+
       // Get cluster
       const cluster = new Cluster(args.name);
 
       // Checks whether the cluster exists
-      this.log();
-      ux.action.start('Checking cluster');
-
-      if (!cluster.exists()) {
-         ux.action.stop(ux.colorize('yellow', 'Not Found'));
-         this.error(ux.colorize('yellow', 'No cluster with that name exists'));
-      }
-
-      ux.action.stop(ux.colorize('green', 'Complete'));
+      await checkCluster(this, cluster);
 
       // Get cluster SSH connection information
       const connectionInformation = await cluster.connectionInfo();
