@@ -240,12 +240,12 @@ export default class Cluster {
     */
    async isUp(): Promise<boolean> {
       try {
-         const clusterInformation = await ps({ commandOptions: ["--all"], cwd: this.path });
+         const clusterInformation = await ps({ commandOptions: ['--all'], cwd: this.path });
 
          return (
             clusterInformation.data.services.length > 0 &&
-            clusterInformation.data.services.every(
-               (service) => service.state.toLowerCase().startsWith('up')
+            clusterInformation.data.services.every((service) =>
+               service.state.toLowerCase().startsWith('up')
             )
          );
       } catch {
