@@ -9,11 +9,15 @@ export const clusterOptions = {
       database: false,
       module: 'lmod',
       name: 'taac',
-      packages: [],
-      partition: {
+      node: {
          count: 1,
          cpus: 1,
          memory: 1024,
+         prefix: 'node'
+      },
+      packages: [],
+      partition: {
+         default: false,
          name: 'debug'
       },
       port: 2200,

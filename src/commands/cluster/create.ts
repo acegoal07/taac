@@ -22,14 +22,14 @@ export default class ClusterCreate extends Command {
          default: []
       }),
       cpus: cpusFlag({
-         default: clusterOptions.defaults.partition.cpus,
+         default: clusterOptions.defaults.node.cpus,
          min: clusterOptions.min.partition.cpus
       }),
       database: databaseFlag({
          default: false
       }),
       memory: memoryFlag({
-         default: clusterOptions.defaults.partition.memory,
+         default: clusterOptions.defaults.node.memory,
          min: clusterOptions.min.partition.memory
       }),
       module: moduleFlag({
@@ -40,7 +40,7 @@ export default class ClusterCreate extends Command {
          default: clusterOptions.defaults.name
       }),
       nodes: nodesFlag({
-         default: clusterOptions.defaults.partition.count,
+         default: clusterOptions.defaults.node.count,
          min: clusterOptions.min.partition.count
       }),
       packages: packagesFlag({
@@ -80,9 +80,10 @@ export default class ClusterCreate extends Command {
             packages: flags.packages,
             partitions: [
                {
-                  name: 'debug',
+                  default: true,
+                  name: clusterOptions.defaults.partition.name,
                   nodes: Array.from({ length: flags.nodes }, (_, i) =>
-                     createNodeName(i + 1, 'node')
+                     createNodeName(i + 1, clusterOptions.defaults.node.prefix)
                   )
                }
             ],
