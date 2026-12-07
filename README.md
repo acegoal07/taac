@@ -83,7 +83,8 @@ npm i -g @acegoal07/taac
 - `taac ssh <cluster_name>`: SSH into a specific cluster
 - `taac ssh:forward <cluster_name> <remote_port>`: Forward a local port to a remote port in a specific cluster
 - `taac ssh:info <cluster_name>`: Get SSH connection information for a specific cluster
-- `taac list`: List all available clusters
+- `taac info <cluster_name>`: Get information about a specific cluster
+- `taac info:all`: List all available clusters
 
 ## Cluster Compose:
 
