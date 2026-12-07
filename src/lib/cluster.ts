@@ -245,7 +245,7 @@ export default class Cluster {
    }
 
    /**
-    * Reads the cluster information from it's JSON file
+    * Reads the cluster information from its JSON file
     * @returns {ClusterData | undefined} The cluster options
     */
    readInfo(): ClusterData | undefined {

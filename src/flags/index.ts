@@ -1,6 +1,7 @@
 export * from './commands.js';
 export * from './cpus.js';
 export * from './database.js';
+export * from './format.js';
 export * from './memory.js';
 export * from './module.js';
 export * from './name.js';
