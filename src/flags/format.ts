@@ -6,6 +6,6 @@ export const formatFlag = (
    Flags.string({
       char: 'o',
       default: options.default,
-      description: options.description ?? 'How to display the cluster information',
+      description: options.description ?? 'How the data should be formatted',
       options: options.options
    });

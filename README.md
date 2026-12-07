@@ -70,6 +70,7 @@ npm i -g @acegoal07/taac
    - `--packages=<packages_name>`: Specify any extra packages to be installed in the cluster (comma-separated list)(Environment Modules)
    - `--commands=<command>`: Specify any extra commands to be executed in the cluster (comma-separated list) (run before packages installation)
 - `taac cluster:exec <cluster_name> <command>`: Execute a command in a specific cluster
+- `taac cluster:export <cluster_name>`: Export the compose file of a specific cluster to the current directory
 - `taac cluster:restart <cluster_name>`: Restart a specific cluster
 - `taac cluster:start <cluster_name>`: Start a specific cluster
 - `taac cluster:stop <cluster_name>`: Stop a specific cluster
