@@ -1,7 +1,7 @@
 import { Command, ux } from '@oclif/core';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { parse } from 'yaml';
+import { parse as parseYaml } from 'yaml';
 import z from 'zod';
 
 import { fileArg } from '../../args/index.js';
@@ -25,7 +25,7 @@ export default class ClusterCompose extends Command {
       try {
          const file = await readFile(path.resolve(args.file), 'utf8');
 
-         const result = clusterSchema.safeParse(parse(file));
+         const result = clusterSchema.safeParse(parseYaml(file));
 
          if (!result.success) {
             this.error(z.prettifyError(result.error));

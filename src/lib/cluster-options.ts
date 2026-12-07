@@ -12,7 +12,7 @@ export const clusterOptions = {
       packages: [],
       partition: {
          count: 1,
-         cpus: 2,
+         cpus: 1,
          memory: 1024,
          name: 'debug'
       },
@@ -25,7 +25,7 @@ export const clusterOptions = {
    min: {
       partition: {
          count: 1,
-         cpus: 2,
+         cpus: 1,
          memory: 1024
       },
       port: 2200
