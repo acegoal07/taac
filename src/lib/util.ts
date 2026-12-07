@@ -1,5 +1,6 @@
 import Dockerode from 'dockerode';
 import { appendFileSync, chmodSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import { utils } from 'ssh2';
 
 /**
@@ -7,8 +8,8 @@ import { utils } from 'ssh2';
  * @param index The position of the node name
  * @returns The created node name
  */
-export function createNodeName(index: number): string {
-   return `node${String(index).padStart(2, '0')}`;
+export function createNodeName(index: number, partition: string): string {
+   return `${partition}${String(index).padStart(2, '0')}`;
 }
 
 /**
@@ -67,6 +68,26 @@ export function validateName(value: string): string {
       throw new Error(
          'The name may only contain letters, numbers, spaces, hyphens, and underscores'
       );
+   }
+
+   return trimmed;
+}
+
+export function validateFilePath(value: string): string {
+   const trimmed = value.trim();
+
+   if (trimmed.length === 0) {
+      throw new Error('The file name cannot be empty');
+   }
+
+   if (trimmed.includes('\0')) {
+      throw new Error('File path contains invalid characters');
+   }
+
+   const parsed = path.parse(trimmed);
+
+   if (!parsed.base || parsed.base === '.' || parsed.base === '..') {
+      throw new Error('Invalid file name');
    }
 
    return trimmed;
