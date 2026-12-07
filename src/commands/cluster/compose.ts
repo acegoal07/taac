@@ -28,6 +28,7 @@ export default class ClusterCompose extends Command {
          const result = clusterSchema.safeParse(parseYaml(file));
 
          if (!result.success) {
+            ux.action.stop(ux.colorize('red', 'Failed'));
             this.error(z.prettifyError(result.error));
          }
 
