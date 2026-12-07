@@ -65,9 +65,11 @@ export default class ClusterEdit extends Command {
       }
 
       // Merge new data with old
+      const { nodes: _nodes, ...applicableFlags } = flags;
+
       const updates = Object.fromEntries(
-         Object.entries(flags).filter(([, value]) => value !== undefined)
-      ) as Partial<Omit<ClusterData, 'name'>>;
+         Object.entries(applicableFlags).filter(([, value]) => value !== undefined)
+      ) as Partial<Omit<ClusterData, 'name' | 'nodes'>>;
 
       // Merge the options
       const updatedCluster: ClusterData = {
@@ -77,7 +79,7 @@ export default class ClusterEdit extends Command {
 
       // Destroy old cluster if data changed
       const isChanged = (Object.keys(clusterData) as Array<keyof ClusterData>).some(
-         (key) => clusterData[key] !== updatedCluster[key]
+         (key) => JSON.stringify(clusterData[key]) !== JSON.stringify(updatedCluster[key])
       );
 
       // Make sure there is ta least one change

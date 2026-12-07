@@ -94,15 +94,15 @@ cluster-compose.yaml
 
 ```yaml
 name: compose-test
+nodes:
+   - prefix: node
+     count: 1
+     cpus: 1
+     memory: 1024
 partitions:
    - name: debug
-     cpus: 1
-     memory: 1024
-     count: 1
-   - name: node
-     cpus: 1
-     memory: 1024
-     count: 1
+     nodes:
+        - node01
 database: false
 commands: []
 packages: []

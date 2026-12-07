@@ -60,6 +60,7 @@ export default class ClusterInfo extends Command {
                      live: isLive,
                      module: json.module,
                      name: json.name,
+                     nodes: json.nodes,
                      packages: json.packages,
                      partitions: json.partitions,
                      path,
@@ -83,18 +84,29 @@ export default class ClusterInfo extends Command {
             this.log(`${ux.colorize('cyan', 'Commands:')} ${json.commands.join(', ') || 'None'}`);
             this.log(`${ux.colorize('cyan', 'Packages:')} ${json.packages.join(', ') || 'None'}`);
             this.log(
+               `${ux.colorize('cyan', 'Nodes:')}\n${json.nodes
+                  .map(
+                     (node) =>
+                        ' '.repeat(3) +
+                        node.prefix +
+                        ': ' +
+                        node.count +
+                        ' node(s), ' +
+                        node.cpus +
+                        ' cpu(s), ' +
+                        node.memory +
+                        ' MB'
+                  )
+                  .join('\n')}`
+            );
+            this.log(
                `${ux.colorize('cyan', 'Partitions:')}\n${json.partitions
                   .map(
                      (partition) =>
                         ' '.repeat(3) +
                         partition.name +
                         ': ' +
-                        partition.count +
-                        ' node(s), ' +
-                        partition.cpus +
-                        ' cpu(s), ' +
-                        partition.memory +
-                        ' MB'
+                        (partition.nodes.join(', ') || 'None')
                   )
                   .join('\n')}`
             );
@@ -142,10 +154,10 @@ export default class ClusterInfo extends Command {
             );
             this.log(`\n${ux.colorize('cyan', 'Packages\n')}${packages.toString()}`);
 
-            // Partitions
-            const partitions = new Table({
+            // Nodes
+            const nodes = new Table({
                head: [
-                  ux.colorize('cyan', 'Name'),
+                  ux.colorize('cyan', 'Prefix'),
                   ux.colorize('cyan', 'Count'),
                   ux.colorize('cyan', 'CPUs'),
                   ux.colorize('cyan', 'Memory')
@@ -156,12 +168,24 @@ export default class ClusterInfo extends Command {
                }
             });
 
+            nodes.push(
+               ...json.nodes.map(({ count, cpus, memory, prefix }) => [prefix, count, cpus, memory])
+            );
+            this.log(`\n${ux.colorize('cyan', 'Nodes\n')}${nodes.toString()}`);
+
+            // Partitions
+            const partitions = new Table({
+               head: [ux.colorize('cyan', 'Name'), ux.colorize('cyan', 'Nodes')],
+               style: {
+                  border: ['grey'],
+                  head: ['cyan']
+               }
+            });
+
             partitions.push(
-               ...json.partitions.map(({ count, cpus, memory, name }) => [
-                  name,
-                  count,
-                  cpus,
-                  memory
+               ...json.partitions.map((partition) => [
+                  partition.name,
+                  partition.nodes.join(', ') || 'None'
                ])
             );
             this.log(`\n${ux.colorize('cyan', 'Partitions\n')}${partitions.toString()}`);

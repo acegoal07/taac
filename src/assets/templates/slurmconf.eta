@@ -25,7 +25,9 @@ SelectTypeParameters=CR_Core
 StateSaveLocation=/slurm/state
 SlurmdSpoolDir=/slurm/spool
 
+<% it.nodes.forEach(node => { %>
+NodeName=<%= node.prefix %>[01-<%= String(node.count).padStart(2, '0') %>] CPUs=<%= node.cpus %> RealMemory=<%= node.memory %> State=UNKNOWN
+<% }) %>
 <% it.partitions.forEach(partition => { %>
-NodeName=<%= partition.name %>[01-<%= String(partition.count).padStart(2, '0') %>] CPUs=<%= partition.cpus %> RealMemory=<%= partition.memory %> State=UNKNOWN
-PartitionName=<%= partition.name %> Nodes=<%= partition.name %>[01-<%= String(partition.count).padStart(2, '0') %>] Default=YES MaxTime=INFINITE State=UP
+PartitionName=<%= partition.name %> Nodes=<%= partition.nodes.join(',') %> Default=YES MaxTime=INFINITE State=UP
 <% }) %>

@@ -2,7 +2,7 @@ import z from 'zod';
 
 import { clusterOptions } from './cluster-options.js';
 
-export const partitionSchema = z.object({
+export const nodeSchema = z.object({
    count: z
       .number()
       .min(clusterOptions.min.partition.count)
@@ -15,7 +15,12 @@ export const partitionSchema = z.object({
       .number()
       .min(clusterOptions.min.partition.memory)
       .default(clusterOptions.defaults.partition.memory),
-   name: z.string()
+   prefix: z.string()
+});
+
+export const partitionSchema = z.object({
+   name: z.string(),
+   nodes: z.array(z.string())
 });
 
 export const clusterSchema = z.object({
@@ -23,10 +28,9 @@ export const clusterSchema = z.object({
    database: z.boolean().default(clusterOptions.defaults.database),
    module: z.string().default(clusterOptions.defaults.module),
    name: z.string(),
+   nodes: z.array(nodeSchema).prefault([{ prefix: 'node' }]),
    packages: z.array(z.string()).default(clusterOptions.defaults.packages),
-   partitions: z
-      .array(partitionSchema)
-      .prefault([{ name: clusterOptions.defaults.partition.name }]),
+   partitions: z.array(partitionSchema),
    port: z
       .number()
       .min(clusterOptions.min.port)
