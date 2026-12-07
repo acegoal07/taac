@@ -8,8 +8,8 @@ import { utils } from 'ssh2';
  * @param index The position of the node name
  * @returns The created node name
  */
-export function createNodeName(index: number): string {
-   return `node${String(index).padStart(2, '0')}`;
+export function createNodeName(index: number, partition: string): string {
+   return `${partition}${String(index).padStart(2, '0')}`;
 }
 
 /**

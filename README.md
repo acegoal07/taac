@@ -73,6 +73,7 @@ npm i -g @acegoal07/taac
 - `taac cluster:restart <cluster_name>`: Restart a specific cluster
 - `taac cluster:start <cluster_name>`: Start a specific cluster
 - `taac cluster:stop <cluster_name>`: Stop a specific cluster
+- `taac cluster:compose <path_to_compose>`: Create a cluster using a compose file
 - `taac destroy:all`: Destroy all clusters
    - `--preserve`: Preserve the clusters file so it can be used to recreate the clusters later§
 - `taac destroy <cluster_name>`: Destroy a specific cluster
@@ -81,3 +82,28 @@ npm i -g @acegoal07/taac
 - `taac ssh:forward <cluster_name> <remote_port>`: Forward a local port to a remote port in a specific cluster
 - `taac ssh:info <cluster_name>`: Get SSH connection information for a specific cluster
 - `taac list`: List all available clusters
+
+## Cluster Compose:
+
+For more complex cluster specifications, use `cluster:compose`. This takes in a YAML file, and creates a cluster from it.
+The following is the structure of the compose file:
+
+cluster-compose.yaml
+
+```yaml
+name: compose-test
+partitions:
+   - name: debug
+     cpus: 1
+     memory: 1024
+     count: 1
+   - name: node
+     cpus: 1
+     memory: 1024
+     count: 1
+database: false
+commands: []
+packages: []
+module: lmod
+port: 2200
+```

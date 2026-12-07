@@ -73,7 +73,7 @@ export default class List extends Command {
                (await cluster.isUp()) ? ux.colorize('green', 'Yes') : ux.colorize('red', 'No'),
                clusterInfo.module,
                clusterInfo.port,
-               clusterInfo.nodes,
+               clusterInfo.partitions,
                clusterInfo.database ? ux.colorize('green', 'Yes') : ux.colorize('red', 'No'),
                clusterInfo.packages.join(', ')
             ];

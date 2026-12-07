@@ -11,9 +11,11 @@ import { createKeyPair, createNodeName } from './util.js';
 /**
  * The options that are available within a cluster
  */
-export type NodeOptions = {
+export type PartitionOptions = {
+   count: number;
    cpus: number;
    memory: number;
+   name: string;
 };
 
 export type ClusterOptions = {
@@ -21,8 +23,8 @@ export type ClusterOptions = {
    database: boolean;
    module: string;
    name: string;
-   nodes: NodeOptions[];
    packages: string[];
+   partitions: PartitionOptions[];
    port: number;
 };
 
@@ -97,17 +99,21 @@ export default class Cluster {
 
          // Generate node host keys
          await Promise.all(
-            Array.from({ length: options.nodes.length }, async (_, i) => {
-               const nodeName = createNodeName(i + 1);
+            Array.from({ length: options.partitions.length }, async (__dirname, i) => {
+               await Promise.all(
+                  Array.from({ length: options.partitions[i].count }, async (_, j) => {
+                     const nodeName = createNodeName(j + 1, options.partitions[i].name);
 
-               const keyPair = createKeyPair(
-                  authorizedKeys,
-                  path.join(this.path, 'hostkeys', `${nodeName}_ssh_host_ed25519_key`)
-               );
+                     const keyPair = createKeyPair(
+                        authorizedKeys,
+                        path.join(this.path, 'hostkeys', `${nodeName}_ssh_host_ed25519_key`)
+                     );
 
-               await appendFile(
-                  path.join(this.path, 'known_hosts'),
-                  `${nodeName} ${keyPair.public}\n`
+                     await appendFile(
+                        path.join(this.path, 'known_hosts'),
+                        `${nodeName} ${keyPair.public}\n`
+                     );
+                  })
                );
             })
          );

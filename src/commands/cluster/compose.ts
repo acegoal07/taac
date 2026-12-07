@@ -39,8 +39,6 @@ export default class ClusterCompose extends Command {
          this.error('Could not read or parse compose file');
       }
 
-      this.log(JSON.stringify(clusterData));
-
       ux.action.stop(ux.colorize('green', 'successful'));
 
       // Create spinner
@@ -54,19 +52,10 @@ export default class ClusterCompose extends Command {
          database: clusterData.database,
          module: clusterData.module,
          name: clusterData.name,
-         nodes: clusterData.nodes.flatMap((node) => {
-            const nodes = [];
-            for (let i = 0; i < node.count; i++) {
-               nodes.push({ cpus: node.cpus, memory: node.memory });
-            }
-
-            return nodes;
-         }),
          packages: clusterData.packages,
+         partitions: clusterData.partitions,
          port: clusterData.port
       };
-
-      return;
 
       // Create cluster
       if (await cluster.create(formattedData)) {

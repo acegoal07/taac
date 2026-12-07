@@ -74,8 +74,10 @@ export default class ClusterCreate extends Command {
             database: flags.database,
             module: flags.module,
             name: flags.name,
-            nodes: [{ cpus: 1, memory: 1024 }],
             packages: flags.packages,
+            partitions: [
+               { count: flags.nodes, cpus: flags.cpus, memory: flags.memory, name: 'debug' }
+            ],
             port: flags.port
          })
       ) {
