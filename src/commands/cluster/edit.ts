@@ -11,8 +11,9 @@ import {
    packagesFlag,
    portFlag
 } from '../../flags/index.js';
+import { checkCluster, checkDocker } from '../../lib/checkers.js';
+import { clusterOptions } from '../../lib/cluster-options.js';
 import Cluster, { type ClusterOptions } from '../../lib/cluster.js';
-import { dockerUp } from '../../lib/util.js';
 
 export default class ClusterEdit extends Command {
    static override readonly args = { name: nameArg() };
@@ -20,36 +21,39 @@ export default class ClusterEdit extends Command {
    static override readonly description = "Edit's a taac cluster";
    static override readonly flags = {
       commands: commandsFlag(),
-      cpus: cpusFlag(),
+      cpus: cpusFlag({
+         min: clusterOptions.min.cpus
+      }),
       database: databaseFlag(),
-      memory: memoryFlag(),
-      module: moduleFlag(),
-      nodes: nodesFlag(),
+      memory: memoryFlag({
+         min: clusterOptions.min.memory
+      }),
+      module: moduleFlag({
+         options: clusterOptions.choices.module
+      }),
+      nodes: nodesFlag({
+         min: clusterOptions.min.nodes
+      }),
       packages: packagesFlag(),
-      port: portFlag()
+      port: portFlag({
+         max: clusterOptions.max.port,
+         min: clusterOptions.min.port
+      })
    };
 
    public async run(): Promise<void> {
       const { args, flags } = await this.parse(ClusterEdit);
 
-      // Check whether docker is running
       this.log();
-      ux.action.start('Checking docker');
 
-      if (!(await dockerUp())) {
-         ux.action.stop(ux.colorize('red', 'Down'));
-         this.error(ux.colorize('red', 'Docker needs to be running'));
-      }
-
-      ux.action.stop(ux.colorize('green', 'Running'));
+      // Check whether docker is running
+      await checkDocker(this);
 
       // Get cluster
       const cluster = new Cluster(args.name);
 
       // Check that cluster exists
-      if (!cluster.exists()) {
-         this.error(ux.colorize('red', "The cluster you're trying to edit doesn't exists"));
-      }
+      await checkCluster(this, cluster);
 
       // Get cluster information
       const clusterData: ClusterOptions | undefined = cluster.dumpInfo();

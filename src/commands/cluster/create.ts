@@ -17,26 +17,38 @@ import Cluster from '../../lib/cluster.js';
 export default class ClusterCreate extends Command {
    static override readonly description = 'Creates a clusters using the flags provided';
    static override readonly flags = {
-      commands: commandsFlag(),
-      cpus: cpusFlag({
-         default: clusterOptions.defaults.cpus
+      commands: commandsFlag({
+         default: []
       }),
-      database: databaseFlag(),
+      cpus: cpusFlag({
+         default: clusterOptions.defaults.cpus,
+         min: clusterOptions.min.cpus
+      }),
+      database: databaseFlag({
+         default: false
+      }),
       memory: memoryFlag({
-         default: clusterOptions.defaults.memory
+         default: clusterOptions.defaults.memory,
+         min: clusterOptions.min.memory
       }),
       module: moduleFlag({
-         default: clusterOptions.defaults.module
+         default: clusterOptions.defaults.module,
+         options: clusterOptions.choices.module
       }),
       name: nameFlag({
          default: clusterOptions.defaults.name
       }),
       nodes: nodesFlag({
-         default: clusterOptions.defaults.nodes
+         default: clusterOptions.defaults.nodes,
+         min: clusterOptions.min.cpus
       }),
-      packages: packagesFlag(),
+      packages: packagesFlag({
+         default: []
+      }),
       port: portFlag({
-         default: clusterOptions.defaults.port
+         default: clusterOptions.defaults.port,
+         max: clusterOptions.max.port,
+         min: clusterOptions.min.port
       })
    };
 

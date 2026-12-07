@@ -1,6 +1,7 @@
 import { Command, ux } from '@oclif/core';
 
 import { commandArg, nameArg } from '../../args/index.js';
+import { checkCluster, checkDocker } from '../../lib/checkers.js';
 import Cluster from '../../lib/cluster.js';
 
 export default class ClusterCreate extends Command {
@@ -12,25 +13,19 @@ export default class ClusterCreate extends Command {
    public async run(): Promise<void> {
       const { args } = await this.parse(ClusterCreate);
 
+      this.log();
+
+      // Check whether docker is running
+      await checkDocker(this);
+
       // Get cluster
       const cluster = new Cluster(args.name);
 
       // Checks whether the cluster exists
-      this.log();
-      ux.action.start('Checking cluster');
-
-      if (!cluster.exists()) {
-         ux.action.stop(ux.colorize('yellow', 'Not Found'));
-         this.error(ux.colorize('yellow', 'No cluster with that name exists'));
-      }
-
-      // Check that the cluster is running
-      if (!(await cluster.isUp())) {
-         ux.action.stop(ux.colorize('red', 'Not Running'));
-         this.error(ux.colorize('red', 'The cluster needs to running to be able to SSH into it'));
-      }
-
-      ux.action.stop(ux.colorize('green', 'Complete'));
+      await checkCluster(this, cluster, {
+         state: 'up',
+         stateMessage: 'The cluster needs to be running to execute a command'
+      });
 
       // Create spinner
       ux.action.start('Running command');

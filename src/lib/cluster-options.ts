@@ -11,7 +11,8 @@ export const clusterOptions = {
       module: 'lmod',
       name: 'taac',
       nodes: 1,
-      port: 2200
+      port: 2200,
+      preserve: false
    },
    max: {
       port: 2300

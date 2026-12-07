@@ -121,10 +121,10 @@ export default class Cluster {
          });
 
          // Create compose.yaml
-         await writeFile(path.join(this.path, 'compose.yaml'), eta.render('creation', options));
+         await writeFile(path.join(this.path, 'compose.yaml'), eta.render('compose', options));
 
          // Create docker file
-         await writeFile(path.join(this.path, 'Dockerfile'), eta.render('compose', options));
+         await writeFile(path.join(this.path, 'dockerfile'), eta.render('dockerfile', options));
 
          // Copy all required docker files
          await cp(pathToCLIAssets(__dirname, 'entrypoint_scripts'), this.path, {
@@ -243,10 +243,13 @@ export default class Cluster {
     */
    async isUp(): Promise<boolean> {
       try {
-         const clusterInformation = await ps({ cwd: this.path });
+         const clusterInformation = await ps({ commandOptions: ['--all'], cwd: this.path });
 
-         return clusterInformation.data.services.some(
-            (service) => service.state.toLowerCase() !== 'up'
+         return (
+            clusterInformation.data.services.length > 0 &&
+            clusterInformation.data.services.every((service) =>
+               service.state.toLowerCase().startsWith('up')
+            )
          );
       } catch {
          return false;
