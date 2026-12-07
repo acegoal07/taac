@@ -27,7 +27,7 @@ export default class ClusterInfo extends Command {
       await checkCluster(this, cluster);
 
       // Get the cluster information
-      const json = cluster.readInfo();
+      const json = cluster.dumpInfo();
 
       if (!json) {
          this.error('Could not retrieve cluster information');
