@@ -48,7 +48,13 @@ export default class ClusterCompose extends Command {
       // Create the cluster
       ux.action.start('Creating cluster');
 
+      // Get cluster
       const cluster = new Cluster(clusterData.name);
+
+      // Check if the cluster already exists
+      if (cluster.exists()) {
+         this.error(ux.colorize('red', 'A cluster with that name already exists'));
+      }
 
       // Create cluster
       if (await cluster.create(clusterData)) {
