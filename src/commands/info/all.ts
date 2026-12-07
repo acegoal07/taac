@@ -2,11 +2,11 @@ import { Command, ux } from '@oclif/core';
 import Table from 'cli-table3';
 import { existsSync, readdirSync } from 'node:fs';
 
-import { stateFlag } from '../flags/index.js';
-import Cluster from '../lib/cluster.js';
-import { pathToCluster } from '../lib/paths.js';
+import { stateFlag } from '../../flags/index.js';
+import Cluster from '../../lib/cluster.js';
+import { pathToCluster } from '../../lib/paths.js';
 
-export default class List extends Command {
+export default class InfoAll extends Command {
    static override readonly description = 'Lists all taac clusters that have been created';
 
    static override readonly flags = {
@@ -16,7 +16,7 @@ export default class List extends Command {
    };
 
    public async run(): Promise<void> {
-      const { flags } = await this.parse(List);
+      const { flags } = await this.parse(InfoAll);
 
       // Cluster dir path
       const clustersDir = pathToCluster();
