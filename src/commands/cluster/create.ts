@@ -13,30 +13,43 @@ import {
 } from '../../flags/index.js';
 import { clusterOptions } from '../../lib/cluster-options.js';
 import Cluster from '../../lib/cluster.js';
+import { createNodeName } from '../../lib/util.js';
 
 export default class ClusterCreate extends Command {
    static override readonly description = 'Creates a clusters using the flags provided';
    static override readonly flags = {
-      commands: commandsFlag(),
-      cpus: cpusFlag({
-         default: clusterOptions.defaults.cpus
+      commands: commandsFlag({
+         default: []
       }),
-      database: databaseFlag(),
+      cpus: cpusFlag({
+         default: clusterOptions.defaults.partition.cpus,
+         min: clusterOptions.min.partition.cpus
+      }),
+      database: databaseFlag({
+         default: false
+      }),
       memory: memoryFlag({
-         default: clusterOptions.defaults.memory
+         default: clusterOptions.defaults.partition.memory,
+         min: clusterOptions.min.partition.memory
       }),
       module: moduleFlag({
-         default: clusterOptions.defaults.module
+         default: clusterOptions.defaults.module,
+         options: clusterOptions.choices.module
       }),
       name: nameFlag({
          default: clusterOptions.defaults.name
       }),
       nodes: nodesFlag({
-         default: clusterOptions.defaults.nodes
+         default: clusterOptions.defaults.partition.count,
+         min: clusterOptions.min.partition.count
       }),
-      packages: packagesFlag(),
+      packages: packagesFlag({
+         default: []
+      }),
       port: portFlag({
-         default: clusterOptions.defaults.port
+         default: clusterOptions.defaults.port,
+         max: clusterOptions.max.port,
+         min: clusterOptions.min.port
       })
    };
 
@@ -51,21 +64,28 @@ export default class ClusterCreate extends Command {
          this.error(ux.colorize('red', 'A cluster with that name already exists'));
       }
 
-      // Create spinner
       this.log();
+
+      // Create spinner
       ux.action.start('Creating cluster');
 
       // Create cluster
       if (
          await cluster.create({
             commands: flags.commands,
-            cpus: flags.cpus,
             database: flags.database,
-            memory: flags.memory,
             module: flags.module,
             name: flags.name,
-            nodes: flags.nodes,
+            nodes: [{ count: flags.nodes, cpus: flags.cpus, memory: flags.memory, prefix: 'node' }],
             packages: flags.packages,
+            partitions: [
+               {
+                  name: 'debug',
+                  nodes: Array.from({ length: flags.nodes }, (_, i) =>
+                     createNodeName(i + 1, 'node')
+                  )
+               }
+            ],
             port: flags.port
          })
       ) {

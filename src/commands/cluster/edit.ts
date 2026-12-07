@@ -11,48 +11,53 @@ import {
    packagesFlag,
    portFlag
 } from '../../flags/index.js';
-import Cluster, { type ClusterOptions } from '../../lib/cluster.js';
-import { dockerUp } from '../../lib/util.js';
+import { checkCluster, checkDocker } from '../../lib/checkers.js';
+import { clusterOptions } from '../../lib/cluster-options.js';
+import { type ClusterData } from '../../lib/cluster-schema.js';
+import Cluster from '../../lib/cluster.js';
 
 export default class ClusterEdit extends Command {
    static override readonly args = { name: nameArg() };
 
-   static override readonly description = "Edit's a taac cluster";
+   static override readonly description = 'Edits a taac cluster';
    static override readonly flags = {
       commands: commandsFlag(),
-      cpus: cpusFlag(),
+      cpus: cpusFlag({
+         min: clusterOptions.min.partition.cpus
+      }),
       database: databaseFlag(),
-      memory: memoryFlag(),
-      module: moduleFlag(),
-      nodes: nodesFlag(),
+      memory: memoryFlag({
+         min: clusterOptions.min.partition.memory
+      }),
+      module: moduleFlag({
+         options: clusterOptions.choices.module
+      }),
+      nodes: nodesFlag({
+         min: clusterOptions.min.partition.count
+      }),
       packages: packagesFlag(),
-      port: portFlag()
+      port: portFlag({
+         max: clusterOptions.max.port,
+         min: clusterOptions.min.port
+      })
    };
 
    public async run(): Promise<void> {
       const { args, flags } = await this.parse(ClusterEdit);
 
-      // Check whether docker is running
       this.log();
-      ux.action.start('Checking docker');
 
-      if (!(await dockerUp())) {
-         ux.action.stop(ux.colorize('red', 'Down'));
-         this.error(ux.colorize('red', 'Docker needs to be running'));
-      }
-
-      ux.action.stop(ux.colorize('green', 'Running'));
+      // Check whether docker is running
+      await checkDocker(this);
 
       // Get cluster
       const cluster = new Cluster(args.name);
 
       // Check that cluster exists
-      if (!cluster.exists()) {
-         this.error(ux.colorize('red', "The cluster you're trying to edit doesn't exists"));
-      }
+      await checkCluster(this, cluster);
 
       // Get cluster information
-      const clusterData: ClusterOptions | undefined = cluster.dumpInfo();
+      const clusterData: ClusterData | undefined = cluster.dumpInfo();
 
       // Make sure there is cluster information
       if (!clusterData) {
@@ -60,19 +65,21 @@ export default class ClusterEdit extends Command {
       }
 
       // Merge new data with old
+      const { nodes: _nodes, ...applicableFlags } = flags;
+
       const updates = Object.fromEntries(
-         Object.entries(flags).filter(([, value]) => value !== undefined)
-      ) as Partial<Omit<ClusterOptions, 'name'>>;
+         Object.entries(applicableFlags).filter(([, value]) => value !== undefined)
+      ) as Partial<Omit<ClusterData, 'name' | 'nodes'>>;
 
       // Merge the options
-      const updatedCluster: ClusterOptions = {
+      const updatedCluster: ClusterData = {
          ...clusterData,
          ...updates
       };
 
       // Destroy old cluster if data changed
-      const isChanged = (Object.keys(clusterData) as Array<keyof ClusterOptions>).some(
-         (key) => clusterData[key] !== updatedCluster[key]
+      const isChanged = (Object.keys(clusterData) as Array<keyof ClusterData>).some(
+         (key) => JSON.stringify(clusterData[key]) !== JSON.stringify(updatedCluster[key])
       );
 
       // Make sure there is ta least one change

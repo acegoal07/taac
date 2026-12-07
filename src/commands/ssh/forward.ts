@@ -1,17 +1,18 @@
-import { Command, ux } from '@oclif/core';
+import { Command } from '@oclif/core';
 import net from 'node:net';
 import { Client } from 'ssh2';
 
 import { nameArg, portArg } from '../../args/index.js';
 import { portFlag } from '../../flags/index.js';
+import { checkCluster, checkDocker } from '../../lib/checkers.js';
 import Cluster from '../../lib/cluster.js';
-import { dockerUp } from '../../lib/util.js';
 
 export default class SshForward extends Command {
    static override readonly args = {
       name: nameArg(),
       port: portArg({
          description: 'The port number forwarded from the cluster ',
+         max: 65_535,
          min: 1
       })
    };
@@ -21,6 +22,7 @@ export default class SshForward extends Command {
    static override readonly flags = {
       port: portFlag({
          description: 'The destination port for the forwarding',
+         max: 65_535,
          min: 1
       })
    };
@@ -28,35 +30,17 @@ export default class SshForward extends Command {
    public async run(): Promise<void> {
       const { args, flags } = await this.parse(SshForward);
 
-      // Check whether docker is running
       this.log();
-      ux.action.start('Checking docker');
 
-      if (!(await dockerUp())) {
-         ux.action.stop(ux.colorize('red', 'Down'));
-         this.error(ux.colorize('red', 'Docker needs to be running'));
-      }
-
-      ux.action.stop(ux.colorize('green', 'Running'));
+      // Check whether docker is running
+      await checkDocker(this);
 
       // Get cluster
       const cluster = new Cluster(args.name);
 
       // Checks whether the cluster exists
-      ux.action.start('Checking cluster');
+      await checkCluster(this, cluster, { state: 'up' });
 
-      if (!cluster.exists()) {
-         ux.action.stop(ux.colorize('yellow', 'Not Found'));
-         this.error(ux.colorize('yellow', 'No cluster with that name exists'));
-      }
-
-      // Check that the cluster is running
-      if (!(await cluster.isUp())) {
-         ux.action.stop(ux.colorize('red', 'Not Running'));
-         this.error(ux.colorize('red', 'The cluster needs to running to be able to SSH into it'));
-      }
-
-      ux.action.stop(ux.colorize('green', 'Complete'));
       this.log();
 
       // Get SHH client

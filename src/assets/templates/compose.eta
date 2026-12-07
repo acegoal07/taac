@@ -1,142 +1,138 @@
-ARG SLURM_VERSION=26.11.0
+name: <%= it.name %>
 
-# ==========================================
-# BUILD STAGE
-# ==========================================
-FROM rockylinux:10 AS builder
+services:
+   login:
+      build:
+         context: .
+         target: login
 
-ARG SLURM_VERSION
+      image: <%= it.name %>-login
+      container_name: <%= it.name %>-login
+      hostname: login
 
-RUN dnf -y install dnf-plugins-core \
-  && dnf config-manager --set-enabled crb \
-  && dnf -y install epel-release \
-  && dnf -y update \
-  && dnf clean all
-
-# Build dependencies only
-RUN --mount=type=cache,target=/var/cache/dnf \
-  dnf -y install \
-  gcc gcc-c++ make wget tar bzip2 \
-  openssl-devel readline-devel ncurses-devel \
-  perl munge-devel mariadb-devel \
-  json-c-devel libyaml-devel \
-  dbus-devel \
-  && dnf clean all
-
-WORKDIR /usr/src
-
-# Download and compile Slurm
-RUN wget -O slurm.tar.bz2 https://download.schedmd.com/slurm/slurm-${SLURM_VERSION}.tar.bz2 \
-  && tar -xjf slurm.tar.bz2 \
-  && cd slurm-${SLURM_VERSION} \
-  && ./configure --prefix=/usr/local/slurm \
-  --sysconfdir=/etc/slurm --with-munge \
-  --with-mysql \
-  --disable-dependency-tracking \
-  && make -j"$(nproc)" \
-  && make install \
-  && rm -rf /usr/src/*
-
-
-# ==========================================
-# RUNTIME BASE
-# ==========================================
-FROM rockylinux:10 AS runtime
-
-# Enable CRB and EPEL 10
-RUN dnf -y install dnf-plugins-core \
-  && dnf config-manager --set-enabled crb \
-  && dnf -y install epel-release \
-  && dnf config-manager --set-enabled epel \
-  && dnf clean all
-
-# Runtime libraries ONLY - no compilers or headers
-RUN dnf install -y \
-  munge openssl-libs readline \
-  json-c libyaml dbus-libs \
-  mariadb-connector-c openssh-server \
-  openssh-clients ncurses sudo \
-  && dnf clean all
-
-COPY --from=builder /usr/local/slurm /usr/local/slurm
-
-RUN groupadd -r slurm \
-  && useradd -r -g slurm slurm \
-  && mkdir -p \
-  /etc/slurm /var/log/slurm /var/log/munge \
-  /var/lib/munge /run/munge /etc/munge \
-  /slurm/state /slurm/spool \
-  && chown -R munge:munge \
-  /var/log/munge /var/lib/munge \
-  /run/munge /etc/munge \
-  && chown -R slurm:slurm /var/log/slurm /slurm \
-  && useradd -m dev \
-  && mkdir -p /etc/sudoers.d \
-  && echo "dev ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/dev \
-  && chmod 0440 /etc/sudoers.d/dev
-
-ENV PATH="/usr/local/slurm/bin:/usr/local/slurm/sbin:$PATH"
-
-RUN echo \
-  'export PATH=/usr/local/slurm/bin:/usr/local/slurm/sbin:$PATH' \
-  > /etc/profile.d/slurm.sh
-
-RUN echo 'CgroupPlugin=disabled' > /etc/slurm/cgroup.conf
-
-RUN dnf -y upgrade && \
-  dnf clean all
-
-# Global custom commands
-<% for (const command of it.commands) { %>
-RUN <%= command %>
+<% if (it.database) { %>
+      depends_on:
+         database:
+            condition: service_healthy
 <% } %>
 
-# Global custom packages
-<% if (it.packages.length > 0) { %>
-RUN dnf install -y <%= it.packages.join(' ') %> \
-  && dnf clean all
+      healthcheck:
+         test: ["CMD", "scontrol", "ping"]
+         interval: 5s
+         timeout: 5s
+         retries: 20
+         start_period: 10s
+
+      ports:
+         - "<%= it.port %>:22"
+
+      environment:
+         MODULE_FRAMEWORK: <%= it.module %>
+
+      volumes:
+         - home:/home/dev
+         - ./shared_cluster_key:/home/dev/.ssh/id_ed25519:ro
+         - ./authorized_keys:/home/dev/.ssh/authorized_keys:ro
+         - ./known_hosts:/home/dev/.ssh/known_hosts
+         - ./hostkeys/login_ssh_host_ed25519_key:/etc/ssh/ssh_host_ed25519_key:ro
+         - ./hostkeys/login_ssh_host_ed25519_key.pub:/etc/ssh/ssh_host_ed25519_key.pub:ro
+         - ./munge.key:/tmp/munge.key:ro
+         - ./conf/slurm.conf:/tmp/conf/slurm.conf:ro
+
+<% if (it.database) { %>
+         - ./conf/slurmdbd.conf:/tmp/conf/slurmdbd.conf:ro
 <% } %>
 
-WORKDIR /
+<% if (it.module === "em") { %>
+         - ./setup_scripts/environment_modules.sh:/tmp/setup_scripts/environment-modules.sh:ro
+<% } %>
+
+<% if (it.module === "lmod") { %>
+         - ./setup_scripts/lmod.sh:/tmp/setup_scripts/lmod.sh:ro
+<% } %>
+
+      networks:
+         - cluster
+<% for (let i = 0; i < it.nodes.length; i++) { %>
+<% for (let j = 0; j < it.nodes[i].count; j++) { %>
+
+   <%= it.nodes[i].prefix %><%= String(j+1).padStart(2, "0") %>:
+      build:
+         context: .
+         target: compute
+
+      image: <%= it.name %>-compute
+      container_name: <%= it.name %>-<%= it.nodes[i].prefix %><%= String(j+1).padStart(2, "0") %>
+
+      hostname: <%= it.nodes[i].prefix %><%= String(j+1).padStart(2, "0") %>
+
+      depends_on:
+         login:
+            condition: service_healthy
+
+      mem_limit: <%= it.nodes[i].memory %>m
+      cpus: <%= it.nodes[i].cpus%>
+
+      environment:
+         MODULE_FRAMEWORK: <%= it.module %>
+
+      volumes:
+         - home:/home/dev
+         - ./shared_cluster_key:/home/dev/.ssh/id_ed25519:ro
+         - ./authorized_keys:/home/dev/.ssh/authorized_keys:ro
+         - ./known_hosts:/home/dev/.ssh/known_hosts
+         - ./hostkeys/<%= it.nodes[i].prefix %><%= String(j+1).padStart(2, "0") %>_ssh_host_ed25519_key:/etc/ssh/ssh_host_ed25519_key:ro
+         - ./hostkeys/<%= it.nodes[i].prefix %><%= String(j+1).padStart(2, "0") %>_ssh_host_ed25519_key.pub:/etc/ssh/ssh_host_ed25519_key.pub:ro
+         - ./munge.key:/tmp/munge.key:ro
+         - ./conf/slurm.conf:/tmp/conf/slurm.conf:ro
+
+<% if (it.module === "em") { %>
+         - ./setup_scripts/environment_modules.sh:/tmp/setup_scripts/environment_modules.sh:ro
+<% } %>
+
+<% if (it.module === "lmod") { %>
+         - ./setup_scripts/lmod.sh:/tmp/setup_scripts/lmod.sh:ro
+<% } %>
+
+      networks:
+         - cluster
+<% } %>
+<% } %>
 
 
-# ==========================================
-# LOGIN IMAGE
-# ==========================================
-FROM runtime AS login
+<% if (it.database) { %>
+   database:
+      build:
+         context: .
+         target: database
 
-COPY entrypoint-login.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
+      image: <%= it.name %>-database
+      container_name: <%= it.name %>-database
+      hostname: database
 
-EXPOSE 22
-CMD ["/entrypoint.sh"]
+      healthcheck:
+         test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "--silent"]
+         interval: 5s
+         timeout: 5s
+         retries: 20
+         start_period: 10s
+
+      volumes:
+         - ./conf:/tmp/conf:ro
+         - ./munge.key:/tmp/munge.key:ro
+         - ./setup_scripts/database.sh:/tmp/setup_scripts/database.sh:ro
+         - ./hostkeys/database_ssh_host_ed25519_key:/etc/ssh/ssh_host_ed25519_key:ro
+         - ./hostkeys/database_ssh_host_ed25519_key.pub:/etc/ssh/ssh_host_ed25519_key.pub:ro
+
+      networks:
+         - cluster
+<% } %>
 
 
-# ==========================================
-# COMPUTE IMAGE
-# ==========================================
-FROM runtime AS compute
-
-COPY entrypoint-compute.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
-
-EXPOSE 22
-CMD ["/entrypoint.sh"]
+volumes:
+   home:
 
 
-# ==========================================
-# DATABASE IMAGE
-# ==========================================
-FROM runtime AS database
-
-RUN dnf install -y mariadb-server \
-  && dnf clean all
-
-COPY entrypoint-database.sh /entrypoint.sh
-COPY setup_scripts/database.sh /tmp/setup_scripts/database.sh
-
-RUN chmod +x \
-  /entrypoint.sh \
-  /tmp/setup_scripts/database.sh
-
-CMD ["/entrypoint.sh"]
+networks:
+   cluster:
+      driver: bridge

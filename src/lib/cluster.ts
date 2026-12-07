@@ -5,23 +5,9 @@ import { readFileSync } from 'node:fs';
 import { appendFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
+import { type ClusterData } from './cluster-schema.js';
 import { pathToCLIAssets, pathToCluster } from './paths.js';
 import { createKeyPair, createNodeName } from './util.js';
-
-/**
- * The options that are available within a cluster
- */
-export type ClusterOptions = {
-   commands: string[];
-   cpus: number;
-   database: boolean;
-   memory: number;
-   module: string;
-   name: string;
-   nodes: number;
-   packages: string[];
-   port: number;
-};
 
 /**
  * An instance of a cluster used for management and control
@@ -29,7 +15,7 @@ export type ClusterOptions = {
 export default class Cluster {
    public readonly name: string;
    public readonly path: string;
-   private options: ClusterOptions | undefined;
+   private options: ClusterData | undefined;
 
    /**
     * Create's the cluster class
@@ -66,7 +52,7 @@ export default class Cluster {
     * @param options The cluster options
     * @returns Whether or not the creation was successful
     */
-   async create(options: ClusterOptions): Promise<boolean> {
+   async create(options: ClusterData): Promise<boolean> {
       try {
          // Reused variables
          const authorizedKeys = path.join(this.path, 'authorized_keys');
@@ -94,17 +80,21 @@ export default class Cluster {
 
          // Generate node host keys
          await Promise.all(
-            Array.from({ length: options.nodes }, async (_, i) => {
-               const nodeName = createNodeName(i + 1);
+            options.nodes.map(async (node) => {
+               await Promise.all(
+                  Array.from({ length: node.count }, async (_, j) => {
+                     const nodeName = createNodeName(j + 1, node.prefix);
 
-               const keyPair = createKeyPair(
-                  authorizedKeys,
-                  path.join(this.path, 'hostkeys', `${nodeName}_ssh_host_ed25519_key`)
-               );
+                     const keyPair = createKeyPair(
+                        authorizedKeys,
+                        path.join(this.path, 'hostkeys', `${nodeName}_ssh_host_ed25519_key`)
+                     );
 
-               await appendFile(
-                  path.join(this.path, 'known_hosts'),
-                  `${nodeName} ${keyPair.public}\n`
+                     await appendFile(
+                        path.join(this.path, 'known_hosts'),
+                        `${nodeName} ${keyPair.public}\n`
+                     );
+                  })
                );
             })
          );
@@ -118,16 +108,17 @@ export default class Cluster {
          });
 
          // Create compose.yaml
-         await writeFile(path.join(this.path, 'compose.yaml'), eta.render('creation', options));
+         await writeFile(path.join(this.path, 'compose.yaml'), eta.render('compose', options));
 
          // Create docker file
-         await writeFile(path.join(this.path, 'Dockerfile'), eta.render('compose', options));
+         await writeFile(path.join(this.path, 'dockerfile'), eta.render('dockerfile', options));
 
-         // Copy all required docker files
+         // Copy all entrypoint scripts
          await cp(pathToCLIAssets(__dirname, 'entrypoint_scripts'), this.path, {
             recursive: true
          });
 
+         // Copy all setup scripts
          await cp(
             pathToCLIAssets(__dirname, 'setup_scripts'),
             path.join(this.path, 'setup_scripts'),
@@ -149,7 +140,10 @@ export default class Cluster {
          }
 
          // Create cluster information file
-         await writeFile(path.join(this.path, 'info.json'), JSON.stringify(options));
+         await writeFile(
+            path.join(this.path, 'cluster'),
+            JSON.stringify({ ...options, name: this.name }, null, 2)
+         );
 
          // Generate munge key
          await writeFile(path.join(this.path, 'munge.key'), randomBytes(256));
@@ -158,9 +152,7 @@ export default class Cluster {
          this.options = options;
 
          return true;
-      } catch (error) {
-         console.log(error);
-
+      } catch {
          await rm(this.path, {
             force: true,
             recursive: true
@@ -171,7 +163,7 @@ export default class Cluster {
    }
 
    /**
-    * Destroys the cluster, removes it's files and deletes it's images
+    * Destroys the cluster, removes its files and deletes its images
     * @param shouldPreserveFiles whether or not to delete the cluster files (default: true)
     * @returns Whether the destroying of the cluster was successful
     */
@@ -184,13 +176,13 @@ export default class Cluster {
          });
 
          if (!shouldPreserveFiles) {
-            // Delete it's folder
+            // Delete its folder
             await rm(this.path, {
                force: true,
                recursive: true
             });
 
-            // Set it's options to null
+            // Set its options to null
             this.options = undefined;
          }
 
@@ -204,7 +196,7 @@ export default class Cluster {
     * Returns all the options from the cluster
     * @returns The clusters information
     */
-   dumpInfo(): ClusterOptions | undefined {
+   dumpInfo(): ClusterData | undefined {
       return this.options;
    }
 
@@ -240,10 +232,13 @@ export default class Cluster {
     */
    async isUp(): Promise<boolean> {
       try {
-         const clusterInformation = await ps({ cwd: this.path });
+         const clusterInformation = await ps({ commandOptions: ['--all'], cwd: this.path });
 
-         return clusterInformation.data.services.some(
-            (service) => service.state.toLowerCase() !== 'up'
+         return (
+            clusterInformation.data.services.length > 0 &&
+            clusterInformation.data.services.every((service) =>
+               service.state.toLowerCase().startsWith('up')
+            )
          );
       } catch {
          return false;
@@ -251,15 +246,14 @@ export default class Cluster {
    }
 
    /**
-    * Reads the cluster information from it's JSON file
-    * @returns {ClusterOptions | undefined} The cluster options
+    * Reads the cluster information from its JSON file
+    * @returns {ClusterData | undefined} The cluster options
     */
-   readInfo(): ClusterOptions | undefined {
+   readInfo(): ClusterData | undefined {
       try {
          return (
-            (JSON.parse(
-               readFileSync(path.join(this.path, 'info.json'), 'utf8')
-            ) as ClusterOptions) ?? undefined
+            (JSON.parse(readFileSync(path.join(this.path, 'cluster'), 'utf8')) as ClusterData) ??
+            undefined
          );
       } catch {
          return undefined;

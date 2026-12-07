@@ -1,7 +1,8 @@
 import { Command, ux } from '@oclif/core';
 
 import { nameArg } from '../../args/index.js';
-import Cluster, { type ClusterOptions } from '../../lib/cluster.js';
+import { type ClusterData } from '../../lib/cluster-schema.js';
+import Cluster from '../../lib/cluster.js';
 
 export default class ClusterDuplicate extends Command {
    static override readonly args = {
@@ -40,7 +41,7 @@ export default class ClusterDuplicate extends Command {
       ux.action.start('Creating cluster');
 
       // Get cluster information
-      const clusterData: ClusterOptions | undefined = targetCluster.dumpInfo();
+      const clusterData: ClusterData | undefined = targetCluster.dumpInfo();
 
       // Make sure there is cluster information
       if (!clusterData) {
