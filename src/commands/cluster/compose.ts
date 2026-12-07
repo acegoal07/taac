@@ -1,12 +1,12 @@
 import { Command, ux } from '@oclif/core';
-import { readFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parse } from 'yaml';
 import z from 'zod';
 
 import { fileArg } from '../../args/index.js';
 import { type ClusterData, clusterSchema } from '../../lib/cluster-schema.js';
-import Cluster, { type ClusterOptions } from '../../lib/cluster.js';
+import Cluster from '../../lib/cluster.js';
 
 export default class ClusterCompose extends Command {
    static override readonly args = { file: fileArg() };
@@ -15,16 +15,17 @@ export default class ClusterCompose extends Command {
    public async run() {
       const { args } = await this.parse(ClusterCompose);
 
+      this.log();
+
+      // Check the compose
       ux.action.start('Checking compose');
 
       let clusterData: ClusterData;
 
       try {
-         const file = readFileSync(path.join(process.cwd(), args.file), 'utf8');
+         const file = await readFile(path.resolve(args.file), 'utf8');
 
-         const contents: unknown = parse(file);
-
-         const result = clusterSchema.safeParse(contents);
+         const result = clusterSchema.safeParse(parse(file));
 
          if (!result.success) {
             this.error(z.prettifyError(result.error));
@@ -32,6 +33,8 @@ export default class ClusterCompose extends Command {
 
          clusterData = result.data;
       } catch (error) {
+         ux.action.stop(ux.colorize('red', 'Failed'));
+
          if (error instanceof z.ZodError) {
             this.error(z.prettifyError(error));
          }
@@ -41,24 +44,13 @@ export default class ClusterCompose extends Command {
 
       ux.action.stop(ux.colorize('green', 'successful'));
 
-      // Create spinner
-      this.log();
+      // Create the cluster
       ux.action.start('Creating cluster');
 
       const cluster = new Cluster(clusterData.name);
 
-      const formattedData: ClusterOptions = {
-         commands: clusterData.commands,
-         database: clusterData.database,
-         module: clusterData.module,
-         name: clusterData.name,
-         packages: clusterData.packages,
-         partitions: clusterData.partitions,
-         port: clusterData.port
-      };
-
       // Create cluster
-      if (await cluster.create(formattedData)) {
+      if (await cluster.create(clusterData)) {
          // Success spinner
          ux.action.stop(ux.colorize('green', 'successful'));
 

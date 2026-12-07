@@ -63,8 +63,9 @@ export default class ClusterCreate extends Command {
          this.error(ux.colorize('red', 'A cluster with that name already exists'));
       }
 
-      // Create spinner
       this.log();
+
+      // Create spinner
       ux.action.start('Creating cluster');
 
       // Create cluster

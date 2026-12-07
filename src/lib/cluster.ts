@@ -5,28 +5,9 @@ import { readFileSync } from 'node:fs';
 import { appendFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
+import { type ClusterData } from './cluster-schema.js';
 import { pathToCLIAssets, pathToCluster } from './paths.js';
 import { createKeyPair, createNodeName } from './util.js';
-
-/**
- * The options that are available within a cluster
- */
-export type PartitionOptions = {
-   count: number;
-   cpus: number;
-   memory: number;
-   name: string;
-};
-
-export type ClusterOptions = {
-   commands: string[];
-   database: boolean;
-   module: string;
-   name: string;
-   packages: string[];
-   partitions: PartitionOptions[];
-   port: number;
-};
 
 /**
  * An instance of a cluster used for management and control
@@ -34,7 +15,7 @@ export type ClusterOptions = {
 export default class Cluster {
    public readonly name: string;
    public readonly path: string;
-   private options: ClusterOptions | undefined;
+   private options: ClusterData | undefined;
 
    /**
     * Create's the cluster class
@@ -71,7 +52,7 @@ export default class Cluster {
     * @param options The cluster options
     * @returns Whether or not the creation was successful
     */
-   async create(options: ClusterOptions): Promise<boolean> {
+   async create(options: ClusterData): Promise<boolean> {
       try {
          // Reused variables
          const authorizedKeys = path.join(this.path, 'authorized_keys');
@@ -159,7 +140,7 @@ export default class Cluster {
          }
 
          // Create cluster information file
-         await writeFile(path.join(this.path, 'info.json'), JSON.stringify(options));
+         await writeFile(path.join(this.path, 'cluster'), JSON.stringify(options, null, 2));
 
          // Generate munge key
          await writeFile(path.join(this.path, 'munge.key'), randomBytes(256));
@@ -214,7 +195,7 @@ export default class Cluster {
     * Returns all the options from the cluster
     * @returns The clusters information
     */
-   dumpInfo(): ClusterOptions | undefined {
+   dumpInfo(): ClusterData | undefined {
       return this.options;
    }
 
@@ -265,14 +246,13 @@ export default class Cluster {
 
    /**
     * Reads the cluster information from it's JSON file
-    * @returns {ClusterOptions | undefined} The cluster options
+    * @returns {ClusterData | undefined} The cluster options
     */
-   readInfo(): ClusterOptions | undefined {
+   readInfo(): ClusterData | undefined {
       try {
          return (
-            (JSON.parse(
-               readFileSync(path.join(this.path, 'info.json'), 'utf8')
-            ) as ClusterOptions) ?? undefined
+            (JSON.parse(readFileSync(path.join(this.path, 'cluster'), 'utf8')) as ClusterData) ??
+            undefined
          );
       } catch {
          return undefined;

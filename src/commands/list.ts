@@ -41,9 +41,6 @@ export default class List extends Command {
             ux.colorize('cyan', 'Up'),
             ux.colorize('cyan', 'Module'),
             ux.colorize('cyan', 'Port'),
-            ux.colorize('cyan', 'CPUs'),
-            ux.colorize('cyan', 'Memory'),
-            ux.colorize('cyan', 'Nodes'),
             ux.colorize('cyan', 'Database'),
             ux.colorize('cyan', 'Packages')
          ]
@@ -73,7 +70,6 @@ export default class List extends Command {
                (await cluster.isUp()) ? ux.colorize('green', 'Yes') : ux.colorize('red', 'No'),
                clusterInfo.module,
                clusterInfo.port,
-               clusterInfo.partitions,
                clusterInfo.database ? ux.colorize('green', 'Yes') : ux.colorize('red', 'No'),
                clusterInfo.packages.join(', ')
             ];

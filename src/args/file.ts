@@ -1,23 +1,21 @@
 import { Args } from '@oclif/core';
 
-import { validateFilePath } from '../lib/util.js';
-
 type FileArgOptions = {
    description?: string;
    required?: boolean;
 };
 
 const requiredFileArg = (description: string) =>
-   Args.string({
+   Args.file({
       description,
-      parse: async (value) => validateFilePath(value),
+      exists: true,
       required: true
    });
 
 const optionalFileArg = (description: string) =>
-   Args.string({
+   Args.file({
       description,
-      parse: async (value) => validateFilePath(value),
+      exists: true,
       required: false
    });
 

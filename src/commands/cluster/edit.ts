@@ -13,7 +13,8 @@ import {
 } from '../../flags/index.js';
 import { checkCluster, checkDocker } from '../../lib/checkers.js';
 import { clusterOptions } from '../../lib/cluster-options.js';
-import Cluster, { type ClusterOptions } from '../../lib/cluster.js';
+import { type ClusterData } from '../../lib/cluster-schema.js';
+import Cluster from '../../lib/cluster.js';
 
 export default class ClusterEdit extends Command {
    static override readonly args = { name: nameArg() };
@@ -56,7 +57,7 @@ export default class ClusterEdit extends Command {
       await checkCluster(this, cluster);
 
       // Get cluster information
-      const clusterData: ClusterOptions | undefined = cluster.dumpInfo();
+      const clusterData: ClusterData | undefined = cluster.dumpInfo();
 
       // Make sure there is cluster information
       if (!clusterData) {
@@ -66,16 +67,16 @@ export default class ClusterEdit extends Command {
       // Merge new data with old
       const updates = Object.fromEntries(
          Object.entries(flags).filter(([, value]) => value !== undefined)
-      ) as Partial<Omit<ClusterOptions, 'name'>>;
+      ) as Partial<Omit<ClusterData, 'name'>>;
 
       // Merge the options
-      const updatedCluster: ClusterOptions = {
+      const updatedCluster: ClusterData = {
          ...clusterData,
          ...updates
       };
 
       // Destroy old cluster if data changed
-      const isChanged = (Object.keys(clusterData) as Array<keyof ClusterOptions>).some(
+      const isChanged = (Object.keys(clusterData) as Array<keyof ClusterData>).some(
          (key) => clusterData[key] !== updatedCluster[key]
       );
 
