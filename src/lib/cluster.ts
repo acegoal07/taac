@@ -123,11 +123,12 @@ export default class Cluster {
          // Create docker file
          await writeFile(path.join(this.path, 'dockerfile'), eta.render('dockerfile', options));
 
-         // Copy all required docker files
+         // Copy all entrypoint scripts
          await cp(pathToCLIAssets(__dirname, 'entrypoint_scripts'), this.path, {
             recursive: true
          });
 
+         // Copy all setup scripts
          await cp(
             pathToCLIAssets(__dirname, 'setup_scripts'),
             path.join(this.path, 'setup_scripts'),
