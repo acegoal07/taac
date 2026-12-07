@@ -24,10 +24,10 @@ export default class ClusterCompose extends Command {
 
       try {
          const file = await readFile(path.resolve(args.file), 'utf8');
-
          const result = clusterSchema.safeParse(parse(file));
 
          if (!result.success) {
+            ux.action.stop(ux.colorize('red', 'Failed'));
             this.error(z.prettifyError(result.error));
          }
 
