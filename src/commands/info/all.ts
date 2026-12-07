@@ -10,9 +10,7 @@ export default class InfoAll extends Command {
    static override readonly description = 'Lists all taac clusters that have been created';
 
    static override readonly flags = {
-      state: stateFlag({
-         options: ['up', 'down']
-      })
+      state: stateFlag({ options: ['up', 'down'] })
    };
 
    public async run(): Promise<void> {

@@ -1,20 +1,24 @@
 import { Command, ux } from '@oclif/core';
-import { cp } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import yaml from 'yaml';
 
 import { nameArg } from '../../args/index.js';
+import { formatFlag } from '../../flags/index.js';
 import { checkCluster } from '../../lib/checkers.js';
 import Cluster from '../../lib/cluster.js';
-import { pathToCluster } from '../../lib/paths.js';
 
 export default class ClusterExport extends Command {
    static override readonly args = { name: nameArg() };
-
    static override readonly description =
       'Exports the cluster information file to the current working directory';
 
+   static override readonly flags = {
+      format: formatFlag({ default: 'json', options: ['yaml', 'json'] })
+   };
+
    public async run(): Promise<void> {
-      const { args } = await this.parse(ClusterExport);
+      const { args, flags } = await this.parse(ClusterExport);
 
       this.log();
 
@@ -25,9 +29,21 @@ export default class ClusterExport extends Command {
       await checkCluster(this, cluster);
 
       // Copy the cluster information file
-      const destination = path.join(process.cwd(), `${args.name}-cluster`);
+      const clusterInfo = cluster.dumpInfo();
 
-      await cp(path.join(pathToCluster(args.name), 'cluster'), destination)
+      // Get the destination
+      const destination = path.join(
+         process.cwd(),
+         `${args.name}-cluster.${flags.format === 'yaml' ? 'yaml' : 'json'}`
+      );
+
+      // Write information to destination file
+      await writeFile(
+         destination,
+         flags.format === 'yaml'
+            ? yaml.stringify(clusterInfo)
+            : JSON.stringify(clusterInfo, null, 2)
+      )
          .then(() => {
             this.log(
                ux.colorize(
