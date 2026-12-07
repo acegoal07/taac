@@ -1,13 +1,13 @@
 name: compose-test
 partitions:
-  - name: debug
-    cpus: 1
-    memory: 1024
-    count: 1
-  - name: node
-    cpus: 1
-    memory: 1024
-    count: 1
+   - name: debug
+     cpus: 1
+     memory: 1024
+     count: 1
+   - name: node
+     cpus: 1
+     memory: 1024
+     count: 1
 database: false
 commands: []
 packages: []
