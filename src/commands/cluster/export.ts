@@ -27,7 +27,7 @@ export default class ClusterExport extends Command {
       // Copy the cluster information file
       const destination = path.join(process.cwd(), `${args.name}-cluster`);
 
-      await cp(path.join(pathToCluster('taac'), 'cluster'), destination)
+      await cp(path.join(pathToCluster(args.name), 'cluster'), destination)
          .then(() => {
             this.log(
                ux.colorize(

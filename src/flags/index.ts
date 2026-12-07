@@ -9,3 +9,4 @@ export * from './nodes.js';
 export * from './packages.js';
 export * from './port.js';
 export * from './preserve.js';
+export * from './state.js';

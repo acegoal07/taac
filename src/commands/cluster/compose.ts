@@ -24,7 +24,6 @@ export default class ClusterCompose extends Command {
 
       try {
          const file = await readFile(path.resolve(args.file), 'utf8');
-
          const result = clusterSchema.safeParse(parseYaml(file));
 
          if (!result.success) {
@@ -35,6 +34,7 @@ export default class ClusterCompose extends Command {
          clusterData = result.data;
       } catch (error) {
          ux.action.stop(ux.colorize('red', 'Failed'));
+         console.log(error);
 
          if (error instanceof z.ZodError) {
             this.error(z.prettifyError(error));
