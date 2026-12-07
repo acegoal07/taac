@@ -1,9 +1,10 @@
 import z from 'zod';
 
-export const nodeSchema = z.object({
-   cores: z.number(),
+export const partitionSchema = z.object({
    count: z.number(),
-   memory: z.number()
+   cpus: z.number(),
+   memory: z.number(),
+   name: z.string()
 });
 
 export const clusterSchema = z.object({
@@ -11,5 +12,9 @@ export const clusterSchema = z.object({
    database: z.boolean(),
    module: z.string(),
    name: z.string(),
-   nodes: z.array(nodeSchema)
+   packages: z.array(z.string()),
+   partitions: z.array(partitionSchema),
+   port: z.number()
 });
+
+export type ClusterData = z.infer<typeof clusterSchema>;

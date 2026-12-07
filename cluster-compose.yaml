@@ -1,0 +1,11 @@
+name: compose-test
+nodes:
+  - name: debug
+    cpus: 1
+    memory: 1024
+    count: 2
+database: false
+commands: []
+packages: []
+module: lmod
+port: 2200
