@@ -80,10 +80,10 @@ export default class Cluster {
 
          // Generate node host keys
          await Promise.all(
-            Array.from({ length: options.partitions.length }, async (__dirname, i) => {
+            options.nodes.map(async (node) => {
                await Promise.all(
-                  Array.from({ length: options.partitions[i].count }, async (_, j) => {
-                     const nodeName = createNodeName(j + 1, options.partitions[i].name);
+                  Array.from({ length: node.count }, async (_, j) => {
+                     const nodeName = createNodeName(j + 1, node.prefix);
 
                      const keyPair = createKeyPair(
                         authorizedKeys,

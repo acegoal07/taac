@@ -48,6 +48,7 @@ export default class ClusterInfo extends Command {
                   live: isLive,
                   module: json.module,
                   name: json.name,
+                  nodes: json.nodes,
                   packages: json.packages,
                   partitions: json.partitions,
                   path,
@@ -78,12 +79,18 @@ export default class ClusterInfo extends Command {
 
          this.log(`${ux.colorize('cyan', 'Commands:')} ${json.commands.join(', ') || 'None'}`);
          this.log(`${ux.colorize('cyan', 'Packages:')} ${json.packages.join(', ') || 'None'}`);
+         this.log(ux.colorize('cyan', 'Nodes:'));
+
+         for (const node of json.nodes) {
+            this.log(
+               `  ${node.prefix}: ${node.count} node(s), ${node.cpus} cpu(s), ${node.memory} MB`
+            );
+         }
+
          this.log(ux.colorize('cyan', 'Partitions:'));
 
          for (const partition of json.partitions) {
-            this.log(
-               `  ${partition.name}: ${partition.count} node(s), ${partition.cpus} cpu(s), ${partition.memory} MB`
-            );
+            this.log(`  ${partition.name}: ${partition.nodes.join(', ') || 'None'}`);
          }
 
          return;
@@ -143,10 +150,10 @@ export default class ClusterInfo extends Command {
       this.log(`\n${ux.colorize('cyan', 'Packages')}`);
       this.log(packages.toString());
 
-      // Partitions
-      const partitions = new Table({
+      // Nodes
+      const nodes = new Table({
          head: [
-            ux.colorize('cyan', 'Name'),
+            ux.colorize('cyan', 'Prefix'),
             ux.colorize('cyan', 'Count'),
             ux.colorize('cyan', 'CPUs'),
             ux.colorize('cyan', 'Memory')
@@ -157,8 +164,24 @@ export default class ClusterInfo extends Command {
          }
       });
 
+      for (const node of json.nodes) {
+         nodes.push([node.prefix, node.count, node.cpus, node.memory]);
+      }
+
+      this.log(`\n${ux.colorize('cyan', 'Nodes')}`);
+      this.log(nodes.toString());
+
+      // Partitions
+      const partitions = new Table({
+         head: [ux.colorize('cyan', 'Name'), ux.colorize('cyan', 'Nodes')],
+         style: {
+            border: ['grey'],
+            head: ['cyan']
+         }
+      });
+
       for (const partition of json.partitions) {
-         partitions.push([partition.name, partition.count, partition.cpus, partition.memory]);
+         partitions.push([partition.name, partition.nodes.join(', ') || 'None']);
       }
 
       this.log(`\n${ux.colorize('cyan', 'Partitions')}`);

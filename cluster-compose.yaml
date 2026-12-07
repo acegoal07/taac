@@ -1,0 +1,20 @@
+name: compose-test
+nodes:
+  - prefix: node
+    count: 2
+    cpus: 1
+    memory: 1024
+  - prefix: gpu
+    count: 2
+    cpus: 1
+    memory: 1024
+partitions:
+  - name: nodes
+    nodes:
+      - node01
+      - node02
+      - gpu01
+  - name: gpu
+    nodes:
+      - gpu01
+      - gpu02

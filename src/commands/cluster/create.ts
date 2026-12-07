@@ -13,6 +13,7 @@ import {
 } from '../../flags/index.js';
 import { clusterOptions } from '../../lib/cluster-options.js';
 import Cluster from '../../lib/cluster.js';
+import { createNodeName } from '../../lib/util.js';
 
 export default class ClusterCreate extends Command {
    static override readonly description = 'Creates a clusters using the flags provided';
@@ -75,9 +76,15 @@ export default class ClusterCreate extends Command {
             database: flags.database,
             module: flags.module,
             name: flags.name,
+            nodes: [{ count: flags.nodes, cpus: flags.cpus, memory: flags.memory, prefix: 'node' }],
             packages: flags.packages,
             partitions: [
-               { count: flags.nodes, cpus: flags.cpus, memory: flags.memory, name: 'debug' }
+               {
+                  name: 'debug',
+                  nodes: Array.from({ length: flags.nodes }, (_, i) =>
+                     createNodeName(i + 1, 'node')
+                  )
+               }
             ],
             port: flags.port
          })
