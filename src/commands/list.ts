@@ -2,13 +2,22 @@ import { Command, ux } from '@oclif/core';
 import Table from 'cli-table3';
 import { existsSync, readdirSync } from 'node:fs';
 
+import { stateFlag } from '../flags/index.js';
 import Cluster from '../lib/cluster.js';
 import { pathToCluster } from '../lib/paths.js';
 
 export default class List extends Command {
    static override readonly description = 'Lists all taac clusters that have been created';
 
+   static override readonly flags = {
+      state: stateFlag({
+         options: ['up', 'down']
+      })
+   };
+
    public async run(): Promise<void> {
+      const { flags } = await this.parse(List);
+
       // Cluster dir path
       const clustersDir = pathToCluster();
 
@@ -65,10 +74,15 @@ export default class List extends Command {
                return;
             }
 
+            const isUp = await cluster.isUp();
+            if (flags.state !== undefined && flags.state !== (isUp ? 'up' : 'down')) {
+               return;
+            }
+
             // Add it to the table
             return [
                cluster.name,
-               (await cluster.isUp()) ? ux.colorize('green', 'Yes') : ux.colorize('red', 'No'),
+               isUp ? ux.colorize('green', 'Yes') : ux.colorize('red', 'No'),
                clusterInfo.database ? ux.colorize('green', 'Yes') : ux.colorize('red', 'No'),
                clusterInfo.module,
                clusterInfo.port,
