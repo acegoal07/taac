@@ -84,7 +84,9 @@ npm i -g @acegoal07/taac
 - `taac ssh:forward <cluster_name> <remote_port>`: Forward a local port to a remote port in a specific cluster
 - `taac ssh:info <cluster_name>`: Get SSH connection information for a specific cluster
 - `taac info <cluster_name>`: Get information about a specific cluster
+   - `--format=<format>`: Takes in either a `table`, `list`, or `json` option on how to format the data
 - `taac info:all`: List all available clusters
+   - `--state=<state>`: Filter clusters by state (up or down) by default it will show all clusters
 
 ## Cluster Compose:
 
