@@ -18,8 +18,9 @@ export default class List extends Command {
          this.exit(0);
       }
 
-      // Show a spinner while information it's collected
       this.log();
+
+      // Show a spinner while information it's collected
       ux.action.start('Collecting cluster information');
 
       // Read the clusters dir and filter out non folders
@@ -39,9 +40,9 @@ export default class List extends Command {
          head: [
             ux.colorize('cyan', 'Name'),
             ux.colorize('cyan', 'Up'),
+            ux.colorize('cyan', 'Database'),
             ux.colorize('cyan', 'Module'),
             ux.colorize('cyan', 'Port'),
-            ux.colorize('cyan', 'Database'),
             ux.colorize('cyan', 'Packages')
          ]
       });
@@ -68,9 +69,9 @@ export default class List extends Command {
             return [
                cluster.name,
                (await cluster.isUp()) ? ux.colorize('green', 'Yes') : ux.colorize('red', 'No'),
+               clusterInfo.database ? ux.colorize('green', 'Yes') : ux.colorize('red', 'No'),
                clusterInfo.module,
                clusterInfo.port,
-               clusterInfo.database ? ux.colorize('green', 'Yes') : ux.colorize('red', 'No'),
                clusterInfo.packages.join(', ')
             ];
          })

@@ -140,7 +140,10 @@ export default class Cluster {
          }
 
          // Create cluster information file
-         await writeFile(path.join(this.path, 'cluster'), JSON.stringify(options, null, 2));
+         await writeFile(
+            path.join(this.path, 'cluster'),
+            JSON.stringify({ ...options, name: this.name }, null, 2)
+         );
 
          // Generate munge key
          await writeFile(path.join(this.path, 'munge.key'), randomBytes(256));
@@ -149,9 +152,7 @@ export default class Cluster {
          this.options = options;
 
          return true;
-      } catch (error) {
-         console.log(error);
-
+      } catch {
          await rm(this.path, {
             force: true,
             recursive: true
