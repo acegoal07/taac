@@ -23,17 +23,17 @@ export default class ClusterEdit extends Command {
    static override readonly flags = {
       commands: commandsFlag(),
       cpus: cpusFlag({
-         min: clusterOptions.min.cpus
+         min: clusterOptions.min.partition.cpus
       }),
       database: databaseFlag(),
       memory: memoryFlag({
-         min: clusterOptions.min.memory
+         min: clusterOptions.min.partition.memory
       }),
       module: moduleFlag({
          options: clusterOptions.choices.module
       }),
       nodes: nodesFlag({
-         min: clusterOptions.min.nodes
+         min: clusterOptions.min.partition.count
       }),
       packages: packagesFlag(),
       port: portFlag({

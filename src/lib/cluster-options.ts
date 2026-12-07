@@ -6,11 +6,16 @@ export const clusterOptions = {
       module: ['em', 'lmod']
    },
    defaults: {
-      cpus: 2,
-      memory: 1024,
+      database: false,
       module: 'lmod',
       name: 'taac',
-      nodes: 1,
+      packages: [],
+      partition: {
+         count: 1,
+         cpus: 2,
+         memory: 1024,
+         name: 'debug'
+      },
       port: 2200,
       preserve: false
    },
@@ -18,9 +23,11 @@ export const clusterOptions = {
       port: 2300
    },
    min: {
-      cpus: 1,
-      memory: 1024,
-      nodes: 1,
+      partition: {
+         count: 1,
+         cpus: 2,
+         memory: 1024
+      },
       port: 2200
    }
 };
