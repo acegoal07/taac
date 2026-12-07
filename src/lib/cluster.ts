@@ -163,7 +163,7 @@ export default class Cluster {
    }
 
    /**
-    * Destroys the cluster, removes it's files and deletes it's images
+    * Destroys the cluster, removes its files and deletes its images
     * @param shouldPreserveFiles whether or not to delete the cluster files (default: true)
     * @returns Whether the destroying of the cluster was successful
     */
@@ -176,13 +176,13 @@ export default class Cluster {
          });
 
          if (!shouldPreserveFiles) {
-            // Delete it's folder
+            // Delete its folder
             await rm(this.path, {
                force: true,
                recursive: true
             });
 
-            // Set it's options to null
+            // Set its options to null
             this.options = undefined;
          }
 

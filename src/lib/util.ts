@@ -4,7 +4,7 @@ import path from 'node:path';
 import { utils } from 'ssh2';
 
 /**
- * Creates the name of a node using it's index and has option for more padding before the number
+ * Creates the name of a node using its index and has option for more padding before the number
  * @param index The position of the node name
  * @returns The created node name
  */

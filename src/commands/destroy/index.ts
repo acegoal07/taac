@@ -30,7 +30,7 @@ export default class DestroyIndex extends Command {
       await checkCluster(this, cluster);
 
       // Destroy and delete cluster
-      ux.action.start(`Destroying ${cluster.name}${flags.preserve ? '' : " and it's files"}`);
+      ux.action.start(`Destroying ${cluster.name}${flags.preserve ? '' : ' and its files'}`);
       if (await cluster.destroy(flags.preserve)) {
          ux.action.stop(ux.colorize('green', 'Successful'));
          this.log(`\nSuccessfully destroyed ${cluster.name}\n`);

@@ -29,7 +29,7 @@ export default class List extends Command {
 
       this.log();
 
-      // Show a spinner while information it's collected
+      // Show a spinner while information its collected
       ux.action.start('Collecting cluster information');
 
       // Read the clusters dir and filter out non folders

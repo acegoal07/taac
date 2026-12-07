@@ -19,7 +19,7 @@ import Cluster from '../../lib/cluster.js';
 export default class ClusterEdit extends Command {
    static override readonly args = { name: nameArg() };
 
-   static override readonly description = "Edit's a taac cluster";
+   static override readonly description = 'Edits a taac cluster';
    static override readonly flags = {
       commands: commandsFlag(),
       cpus: cpusFlag({
