@@ -208,16 +208,7 @@ export default class Cluster {
     * @returns The outcome of the command
     */
    async execCommand(command: string): Promise<IDockerComposeResult | undefined> {
-      const clusterInformation = await ps({ cwd: this.path });
-      const loginContainer = clusterInformation.data.services.find(
-         ({ name }) => name === `${this.name}-login`
-      );
-
-      if (!loginContainer) {
-         return;
-      }
-
-      return exec(loginContainer.name, command);
+      return exec('login', command, { cwd: this.path });
    }
 
    /**
