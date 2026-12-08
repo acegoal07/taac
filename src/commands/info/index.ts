@@ -6,7 +6,7 @@ import { formatFlag } from '../../flags/index.js';
 import { checkCluster } from '../../lib/checkers.js';
 import Cluster from '../../lib/cluster.js';
 
-export default class Info extends Command {
+export default class InfoIndex extends Command {
    static override readonly args = { name: nameArg() };
 
    static override readonly description = 'Gets info about a taac cluster';
@@ -16,7 +16,7 @@ export default class Info extends Command {
    };
 
    public async run(): Promise<void> {
-      const { args, flags } = await this.parse(Info);
+      const { args, flags } = await this.parse(InfoIndex);
 
       this.log();
 
