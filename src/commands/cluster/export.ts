@@ -51,18 +51,20 @@ export default class ClusterExport extends Command {
       }
 
       // Check to see if the file already exists
-      const does_exist: boolean = await access(destination)
-         .then(() => true)
-         .catch(() => false);
-
-      if (does_exist && !flags.force) {
+      if (
+         (await access(destination)
+            .then(() => true)
+            .catch(() => false)) &&
+         !flags.force
+      ) {
          this.log(
             ux.colorize(
                'yellow',
                '\nThe file you are trying to write to already exists\nRun the command again with the -f flag to overwrite this file\n'
             )
          );
-         this.exit();
+
+         this.exit(0);
       }
 
       // Write information to destination file
