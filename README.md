@@ -50,6 +50,7 @@ npm i -g @acegoal07/taac
 
 - `taac help`: Display help information
 - `taac cluster:create`: Create a new cluster
+   - `--autostart`: Automatically start the cluster after creation
    - `--name=<cluster_name>`: Specify the name of the cluster
    - `--nodes=<number_of_nodes>`: Specify the number of nodes in the cluster
    - `--cpus=<cpu_limit>`: Specify the CPU limit for each node
@@ -76,6 +77,7 @@ npm i -g @acegoal07/taac
 - `taac cluster:start <cluster_name>`: Start a specific cluster
 - `taac cluster:stop <cluster_name>`: Stop a specific cluster
 - `taac cluster:compose <path_to_compose>`: Create a cluster using a compose file
+   - `--autostart`: Automatically start the cluster after creation
 - `taac cluster:show <cluster_name>` Shows details about a specific cluster
    - `--format`: Takes in either a `table`, `list`, or `json` option on how to format the data
 - `taac destroy:all`: Destroy all clusters

@@ -104,10 +104,10 @@ export default class ClusterCompose extends Command {
                      'green',
                      `\n${cluster.name} has been started and can now be connect to using:\ntaac ssh ${cluster.name}\n`
                   ) +
-                  ux.colorize(
-                     'yellow',
-                     '\nSome nodes might still be starting so might not be accessible straight away\n'
-                  )
+                     ux.colorize(
+                        'yellow',
+                        '\nSome nodes might still be starting so might not be accessible straight away\n'
+                     )
                );
             })
             .catch((error: unknown) => {
