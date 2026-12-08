@@ -13,7 +13,9 @@ export const clusterOptions = {
       options: ['em', 'lmod']
    },
    name: {
-      default: 'taac'
+      default: 'taac',
+      maxLength: 25,
+      pattern: /^[a-z0-9][a-z0-9_\-]*$/v
    },
    nodes: {
       count: {

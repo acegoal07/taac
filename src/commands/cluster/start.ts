@@ -41,7 +41,7 @@ export default class ClusterStart extends Command {
             this.log(
                ux.colorize(
                   'green',
-                  `\n${cluster.name} has been started and can now be connect to using:\ntaac ssh ${cluster.name}\n`
+                  `\n${cluster.name} has been started and can now be connected to using:\ntaac ssh ${cluster.name}\n`
                ) +
                   ux.colorize(
                      'yellow',

@@ -83,7 +83,7 @@ export default class ClusterExport extends Command {
             );
          })
          .catch(() => {
-            this.log(
+            this.error(
                ux.colorize(
                   'red',
                   `\nFailed to copy ${args.name} cluster information to:\n${destination}\n`
