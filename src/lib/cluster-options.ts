@@ -2,36 +2,53 @@
  * The cli settings for the options including defaults, choices, mins and maxes
  */
 export const clusterOptions = {
-   choices: {
-      module: ['em', 'lmod']
+   commands: {
+      default: []
    },
-   defaults: {
-      database: false,
-      module: 'lmod',
-      name: 'taac',
-      node: {
-         count: 1,
-         cpus: 1,
-         memory: 1024,
-         prefix: 'node'
-      },
-      packages: [],
-      partition: {
-         default: false,
-         name: 'debug'
-      },
-      port: 2200,
-      preserve: false
+   database: {
+      default: false
    },
-   max: {
-      port: 2300
+   module: {
+      default: 'lmod',
+      options: ['em', 'lmod']
    },
-   min: {
-      partition: {
-         count: 1,
-         cpus: 1,
-         memory: 1024
+   name: {
+      default: 'taac'
+   },
+   nodes: {
+      count: {
+         default: 1,
+         min: 1
       },
-      port: 2200
+      cpus: {
+         default: 1,
+         min: 1
+      },
+      memory: {
+         default: 1024,
+         min: 1024
+      },
+      prefix: {
+         default: 'taac'
+      }
+   },
+   packages: {
+      default: []
+   },
+   partitions: {
+      default: {
+         default: false
+      },
+      name: {
+         default: 'debug'
+      }
+   },
+   port: {
+      default: 2200,
+      max: 2300,
+      min: 2200
+   },
+   preserve: {
+      default: false
    }
 };

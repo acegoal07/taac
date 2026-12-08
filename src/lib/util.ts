@@ -1,6 +1,5 @@
 import Dockerode from 'dockerode';
 import { appendFileSync, chmodSync, writeFileSync } from 'node:fs';
-import path from 'node:path';
 import { utils } from 'ssh2';
 
 /**

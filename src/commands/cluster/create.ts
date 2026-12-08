@@ -22,34 +22,34 @@ export default class ClusterCreate extends Command {
          default: []
       }),
       cpus: cpusFlag({
-         default: clusterOptions.defaults.node.cpus,
-         min: clusterOptions.min.partition.cpus
+         default: clusterOptions.nodes.cpus.default,
+         min: clusterOptions.nodes.cpus.min
       }),
       database: databaseFlag({
          default: false
       }),
       memory: memoryFlag({
-         default: clusterOptions.defaults.node.memory,
-         min: clusterOptions.min.partition.memory
+         default: clusterOptions.nodes.memory.default,
+         min: clusterOptions.nodes.memory.min
       }),
       module: moduleFlag({
-         default: clusterOptions.defaults.module,
-         options: clusterOptions.choices.module
+         default: clusterOptions.module.default,
+         options: clusterOptions.module.options
       }),
       name: nameFlag({
-         default: clusterOptions.defaults.name
+         default: clusterOptions.name.default
       }),
       nodes: nodesFlag({
-         default: clusterOptions.defaults.node.count,
-         min: clusterOptions.min.partition.count
+         default: clusterOptions.nodes.count.default,
+         min: clusterOptions.nodes.count.min
       }),
       packages: packagesFlag({
          default: []
       }),
       port: portFlag({
-         default: clusterOptions.defaults.port,
-         max: clusterOptions.max.port,
-         min: clusterOptions.min.port
+         default: clusterOptions.port.default,
+         max: clusterOptions.port.max,
+         min: clusterOptions.port.min
       })
    };
 
@@ -81,9 +81,9 @@ export default class ClusterCreate extends Command {
             partitions: [
                {
                   default: true,
-                  name: clusterOptions.defaults.partition.name,
+                  name: clusterOptions.partitions.name.default,
                   nodes: Array.from({ length: flags.nodes }, (_, i) =>
-                     createNodeName(i + 1, clusterOptions.defaults.node.prefix)
+                     createNodeName(i + 1, clusterOptions.nodes.prefix.default)
                   )
                }
             ],
