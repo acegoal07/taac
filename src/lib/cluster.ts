@@ -73,10 +73,12 @@ export default class Cluster {
          await appendFile(path.join(this.path, 'known_hosts'), `login ${loginKeyPair.public}\n`);
 
          // Generate database keys
-         createKeyPair(
-            authorizedKeys,
-            path.join(this.path, 'hostkeys', 'database_ssh_host_ed25519_key')
-         );
+         if (options.database) {
+            createKeyPair(
+               authorizedKeys,
+               path.join(this.path, 'hostkeys', 'database_ssh_host_ed25519_key')
+            );
+         }
 
          // Generate node host keys
          await Promise.all(

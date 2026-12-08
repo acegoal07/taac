@@ -29,7 +29,7 @@ export const clusterOptions = {
          min: 1024
       },
       prefix: {
-         default: 'taac'
+         default: 'node'
       }
    },
    packages: {

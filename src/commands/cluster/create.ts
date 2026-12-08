@@ -1,6 +1,7 @@
 import { Command, ux } from '@oclif/core';
 
 import {
+   autostartFlag,
    commandsFlag,
    cpusFlag,
    databaseFlag,
@@ -13,11 +14,13 @@ import {
 } from '../../flags/index.js';
 import { clusterOptions } from '../../lib/cluster-options.js';
 import Cluster from '../../lib/cluster.js';
+import { handleClusterError } from '../../lib/errors.js';
 import { createNodeName } from '../../lib/util.js';
 
 export default class ClusterCreate extends Command {
    static override readonly description = 'Creates a clusters using the flags provided';
    static override readonly flags = {
+      autostart: autostartFlag({ default: false }),
       commands: commandsFlag({
          default: []
       }),
@@ -76,7 +79,14 @@ export default class ClusterCreate extends Command {
             database: flags.database,
             module: flags.module,
             name: flags.name,
-            nodes: [{ count: flags.nodes, cpus: flags.cpus, memory: flags.memory, prefix: 'node' }],
+            nodes: [
+               {
+                  count: flags.nodes,
+                  cpus: flags.cpus,
+                  memory: flags.memory,
+                  prefix: clusterOptions.nodes.prefix.default
+               }
+            ],
             packages: flags.packages,
             partitions: [
                {
@@ -97,9 +107,57 @@ export default class ClusterCreate extends Command {
          this.log(
             ux.colorize(
                'green',
-               `\nThe ${cluster.name} cluster has been saved to:\n${cluster.path}\n\nYou can now start up the cluster using:\ntaac cluster:start ${cluster.name}\n`
+               `\nThe ${cluster.name} cluster has been saved to:\n${cluster.path}`
             )
          );
+
+         // Show how to start if autostart isn't enabled
+         if (!flags.autostart) {
+            this.log(
+               ux.colorize(
+                  'green',
+                  `\n\nYou can now start up the cluster using:\ntaac cluster:start ${cluster.name}\n`
+               )
+            );
+
+            this.exit(0);
+         }
+
+         // Start the cluster if autostart is enabled
+         ux.action.start(`Starting ${cluster.name}`);
+
+         this.log(
+            ux.colorize(
+               'yellow',
+               '\nIf this is your first time starting the cluster\nit can take a while to create the image so be patient\n'
+            )
+         );
+
+         await cluster
+            .start()
+            .then(() => {
+               ux.action.stop(ux.colorize('green', 'Successful'));
+               this.log(
+                  ux.colorize(
+                     'green',
+                     `\n${cluster.name} has been started and can now be connect to using:\ntaac ssh ${cluster.name}\n`
+                  ) +
+                     ux.colorize(
+                        'yellow',
+                        '\nSome nodes might still be starting so might not be accessible straight away\n'
+                     )
+               );
+            })
+            .catch((error: unknown) => {
+               ux.action.stop(ux.colorize('red', 'Failed'));
+
+               this.error(
+                  ux.colorize(
+                     'red',
+                     `\nAn error occurred while starting the cluster:\n${handleClusterError(error)}`
+                  )
+               );
+            });
       } else {
          ux.action.stop(ux.colorize('red', 'Failed'));
          this.error(ux.colorize('red', 'Failed to create a cluster'));

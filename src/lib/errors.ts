@@ -1,4 +1,9 @@
-export function handleClusterError(error: unknown) {
+/**
+ * Parses an error to make it more readable
+ * @param error The error to parse
+ * @returns The parsed error
+ */
+export function handleClusterError(error: unknown): string {
    return error instanceof Error
       ? error.message
       : typeof error === 'string'

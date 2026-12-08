@@ -1,3 +1,4 @@
+export * from './autostart.js';
 export * from './commands.js';
 export * from './cpus.js';
 export * from './database.js';
