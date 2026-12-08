@@ -2,7 +2,7 @@ import { Command, ux } from '@oclif/core';
 import Table from 'cli-table3';
 import { existsSync, readdirSync } from 'node:fs';
 
-import { stateFlag } from '../../flags/index.js';
+import { formatFlag, stateFlag } from '../../flags/index.js';
 import Cluster from '../../lib/cluster.js';
 import { pathToCluster } from '../../lib/paths.js';
 
@@ -10,6 +10,7 @@ export default class InfoAll extends Command {
    static override readonly description = 'Lists all taac clusters that have been created';
 
    static override readonly flags = {
+      format: formatFlag({ default: 'table', options: ['table', 'list', 'json'] }),
       state: stateFlag({ options: ['up', 'down'] })
    };
 
@@ -42,65 +43,97 @@ export default class InfoAll extends Command {
          this.exit(0);
       }
 
-      // Create table layout
-      const table = new Table({
-         head: [
-            ux.colorize('cyan', 'Name'),
-            ux.colorize('cyan', 'Up'),
-            ux.colorize('cyan', 'Database'),
-            ux.colorize('cyan', 'Module'),
-            ux.colorize('cyan', 'Port'),
-            ux.colorize('cyan', 'Packages')
-         ]
-      });
+      // Get all cluster information
+      const clustersData = (
+         await Promise.all(
+            clusterNames.map(async (name) => {
+               const cluster = new Cluster(name);
 
-      // Add information to table
-      const rows = await Promise.all(
-         clusterNames.map(async (name) => {
-            const cluster = new Cluster(name);
+               // Make sure cluster exists
+               if (!cluster.exists()) {
+                  return;
+               }
 
-            // Make sure cluster exists
-            if (!cluster.exists()) {
-               return;
-            }
+               // Get cluster information
+               const clusterInfo = cluster.dumpInfo();
 
-            // Get cluster information
-            const clusterInfo = cluster.dumpInfo();
+               // Make sure there is cluster information
+               if (!clusterInfo) {
+                  return;
+               }
 
-            // Make sure there is cluster information
-            if (!clusterInfo) {
-               return;
-            }
+               // Get up status
+               const isUp = await cluster.isUp();
+               if (flags.state !== undefined && flags.state !== (isUp ? 'up' : 'down')) {
+                  return;
+               }
 
-            const isUp = await cluster.isUp();
-            if (flags.state !== undefined && flags.state !== (isUp ? 'up' : 'down')) {
-               return;
-            }
+               // Add it to the table
+               return { ...clusterInfo, isUp };
+            })
+         )
+      ).filter((cluster) => cluster !== undefined);
 
-            // Add it to the table
-            return [
-               cluster.name,
-               isUp ? ux.colorize('green', 'Yes') : ux.colorize('red', 'No'),
-               clusterInfo.database ? ux.colorize('green', 'Yes') : ux.colorize('red', 'No'),
-               clusterInfo.module,
-               clusterInfo.port,
-               clusterInfo.packages.join(', ')
-            ];
-         })
-      );
-
-      // Add rows to table
-      table.push(...rows.filter((row): row is Array<number | string> => row !== undefined));
-
-      // Check that there is information
-      if (table.length === 0) {
+      // Make sure at least one cluster exists
+      if (clustersData.length === 0) {
          ux.action.stop(ux.colorize('green', 'Successful'));
          this.log(ux.colorize('green', '\nNo clusters exist\n'));
          this.exit(0);
       }
 
-      // Visualise the information
       ux.action.stop(ux.colorize('green', 'Successful'));
-      this.log(`\n${table.toString()}\n`);
+
+      switch (flags.format) {
+         // Json output
+         case 'json': {
+            this.log(`\n${JSON.stringify(clustersData, null, 2)}\n`);
+
+            return this.exit(0);
+         }
+
+         // List output
+         case 'list': {
+            this.log();
+
+            for (const cluster of clustersData) {
+               this.log(
+                  `Name: ${cluster.name} - Up: ${cluster.isUp ? ux.colorize('green', 'Yes') : ux.colorize('red', 'No')} - Database: ${cluster.database ? ux.colorize('green', 'Yes') : ux.colorize('red', 'No')} - Port: ${cluster.port} - Module: ${cluster.module}\n`
+               );
+            }
+
+            return this.exit(0);
+         }
+
+         // Table output
+         default: {
+            // Create table layout
+            const table = new Table({
+               head: [
+                  ux.colorize('cyan', 'Name'),
+                  ux.colorize('cyan', 'Up'),
+                  ux.colorize('cyan', 'Database'),
+                  ux.colorize('cyan', 'Module'),
+                  ux.colorize('cyan', 'Port'),
+                  ux.colorize('cyan', 'Packages')
+               ]
+            });
+
+            table.push(
+               ...clustersData.map((cluster) => [
+                  cluster.name,
+                  cluster.isUp ? ux.colorize('green', 'Yes') : ux.colorize('red', 'No'),
+                  cluster.database ? ux.colorize('green', 'Yes') : ux.colorize('red', 'No'),
+                  cluster.module,
+                  cluster.port,
+                  cluster.packages.join(', ')
+               ])
+            );
+
+            // Visualise the information
+            this.log(`\n${table.toString()}\n`);
+
+            return this.exit(0);
+         }
+      }
    }
 }

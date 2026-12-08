@@ -91,6 +91,7 @@ npm i -g @acegoal07/taac
    - `--format=<format>`: Takes in either a `table`, `list`, or `json` option on how to format the data
 - `taac info:all`: List all available clusters
    - `--state=<state>`: Filter clusters by state (up or down) by default it will show all clusters
+   - `--format=<format>`: Takes in either a `table`, `list`, or `json` option on how to format the data
 
 ## Cluster Compose:
 
