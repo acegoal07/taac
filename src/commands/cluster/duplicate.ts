@@ -49,7 +49,7 @@ export default class ClusterDuplicate extends Command {
       }
 
       // Create cluster
-      if (await destinationCluster.create(clusterData)) {
+      if (await destinationCluster.create({ ...clusterData, name: destinationCluster.name })) {
          // Success spinner
          ux.action.stop(ux.colorize('green', 'successful'));
 

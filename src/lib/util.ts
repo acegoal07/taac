@@ -2,6 +2,8 @@ import Dockerode from 'dockerode';
 import { appendFileSync, chmodSync, writeFileSync } from 'node:fs';
 import { utils } from 'ssh2';
 
+import { clusterOptions } from './cluster-options.js';
+
 /**
  * Creates the name of a node using its index and has option for more padding before the number
  * @param index The position of the node name
@@ -53,21 +55,19 @@ export async function dockerUp(): Promise<boolean> {
  * @returns The validated name
  */
 export function validateName(value: string): string {
-   const trimmed = value.trim();
-
-   if (trimmed.length === 0) {
+   if (value.length === 0) {
       throw new Error('The name cannot be empty');
    }
 
-   if (trimmed.length > 25) {
-      throw new Error('The name cannot be more than 25 characters');
+   if (value.length > clusterOptions.name.maxLength) {
+      throw new Error(`The name cannot be more than ${clusterOptions.name.maxLength} characters`);
    }
 
-   if (!/^[a-zA-Z0-9_ \-]+$/v.test(trimmed)) {
+   if (!clusterOptions.name.pattern.test(value)) {
       throw new Error(
-         'The name may only contain letters, numbers, spaces, hyphens, and underscores'
+         'The name must start with a lowercase letter or number and contain only lowercase letters, numbers, hyphens, and underscores'
       );
    }
 
-   return trimmed;
+   return value;
 }

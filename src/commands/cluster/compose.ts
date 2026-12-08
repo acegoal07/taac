@@ -38,7 +38,6 @@ export default class ClusterCompose extends Command {
          clusterData = result.data;
       } catch (error) {
          ux.action.stop(ux.colorize('red', 'Failed'));
-         console.log(error);
 
          if (error instanceof z.ZodError) {
             this.error(z.prettifyError(error));
@@ -102,7 +101,7 @@ export default class ClusterCompose extends Command {
                this.log(
                   ux.colorize(
                      'green',
-                     `\n${cluster.name} has been started and can now be connect to using:\ntaac ssh ${cluster.name}\n`
+                     `\n${cluster.name} has been started and can now be connected to using:\ntaac ssh ${cluster.name}\n`
                   ) +
                      ux.colorize(
                         'yellow',

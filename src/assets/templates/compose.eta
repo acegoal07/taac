@@ -44,7 +44,7 @@ services:
 <% } %>
 
 <% if (it.module === "em") { %>
-         - ./setup_scripts/environment_modules.sh:/tmp/setup_scripts/environment-modules.sh:ro
+         - ./setup_scripts/environment_modules.sh:/tmp/setup_scripts/environment_modules.sh:ro
 <% } %>
 
 <% if (it.module === "lmod") { %>

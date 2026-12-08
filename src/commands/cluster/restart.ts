@@ -53,7 +53,7 @@ export default class ClusterRestart extends Command {
             this.log(
                ux.colorize(
                   'green',
-                  `\n${args.name} has been restarted and can now be connect to using:\ntaac connect ${cluster.name}\n`
+                  `\n${args.name} has been restarted and can now be connected to using:\ntaac ssh ${cluster.name}\n`
                ) +
                   ux.colorize(
                      'yellow',
