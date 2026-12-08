@@ -9,7 +9,7 @@ import Cluster from '../../lib/cluster.js';
 export default class InfoIndex extends Command {
    static override readonly args = { name: nameArg() };
 
-   static override readonly description = 'Gets info about a taac cluster';
+   static override readonly description = "Get's info about a taac cluster";
 
    static override readonly flags = {
       format: formatFlag({ default: 'table', options: ['table', 'json', 'list'] })
