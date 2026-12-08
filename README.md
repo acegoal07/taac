@@ -50,6 +50,7 @@ npm i -g @acegoal07/taac
 
 - `taac help`: Display help information
 - `taac cluster:create`: Create a new cluster
+   - `--autostart`: Automatically start the cluster after creation
    - `--name=<cluster_name>`: Specify the name of the cluster
    - `--nodes=<number_of_nodes>`: Specify the number of nodes in the cluster
    - `--cpus=<cpu_limit>`: Specify the CPU limit for each node
@@ -61,20 +62,19 @@ npm i -g @acegoal07/taac
    - `--commands=<command>`: Specify any extra commands to be executed in the cluster (comma-separated list) (run before packages installation)
 - `taac cluster:duplicate <target_cluster_name> <new_cluster_name>`: Duplicate an existing cluster with a new name
 - `taac cluster:edit <cluster_name>`: Edit the configuration of a specific cluster
-   - `--nodes=<number_of_nodes>`: Specify the number of nodes in the cluster
-   - `--cpus=<cpu_limit>`: Specify the CPU limit for each node
-   - `--memory=<memory_limit>`: Specify the memory limit for each node
    - `--port=<port_number>`: Specify the port number for the cluster
    - `--database`: whether to include a database in the cluster
    - `--module=<module_name>`: which module manager to use (default is `Lmod`) available options are `lmod` and `em`
    - `--packages=<packages_name>`: Specify any extra packages to be installed in the cluster (comma-separated list)(Environment Modules)
    - `--commands=<command>`: Specify any extra commands to be executed in the cluster (comma-separated list) (run before packages installation)
 - `taac cluster:exec <cluster_name> <command>`: Execute a command in a specific cluster
+- `taac cluster:export <cluster_name>`: Export the compose file of a specific cluster to the current directory
+   - `--format=<format>`: Takes in either a `yaml` or `json` option on how to format the data
 - `taac cluster:restart <cluster_name>`: Restart a specific cluster
 - `taac cluster:start <cluster_name>`: Start a specific cluster
 - `taac cluster:stop <cluster_name>`: Stop a specific cluster
 - `taac cluster:compose <path_to_compose>`: Create a cluster using a compose file
-- `taac cluster:show <cluster_name>` Shows details about a specific cluster
+   - `--autostart`: Automatically start the cluster after creation
    - `--format`: Takes in either a `table`, `list`, or `json` option on how to format the data
 - `taac destroy:all`: Destroy all clusters
    - `--preserve`: Preserve the clusters file so it can be used to recreate the clusters later§
@@ -83,7 +83,11 @@ npm i -g @acegoal07/taac
 - `taac ssh <cluster_name>`: SSH into a specific cluster
 - `taac ssh:forward <cluster_name> <remote_port>`: Forward a local port to a remote port in a specific cluster
 - `taac ssh:info <cluster_name>`: Get SSH connection information for a specific cluster
-- `taac list`: List all available clusters
+- `taac info <cluster_name>`: Get information about a specific cluster
+   - `--format=<format>`: Takes in either a `table`, `list`, or `json` option on how to format the data
+- `taac info:all`: List all available clusters
+   - `--state=<state>`: Filter clusters by state (up or down) by default it will show all clusters
+   - `--format=<format>`: Takes in either a `table`, `list`, or `json` option on how to format the data
 
 ## Cluster Compose:
 

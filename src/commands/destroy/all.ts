@@ -14,7 +14,7 @@ export default class DestroyAll extends Command {
       'Destroys all the docker clusters that have been created using the tool';
 
    static override readonly flags = {
-      preserve: preserveFlag({ default: clusterOptions.defaults.preserve })
+      preserve: preserveFlag({ default: clusterOptions.preserve.default })
    };
 
    public async run(): Promise<void> {

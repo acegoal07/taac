@@ -12,7 +12,7 @@ export default class DestroyIndex extends Command {
    static override readonly description = 'Destroys a specific taac cluster';
 
    static override readonly flags = {
-      preserve: preserveFlag({ default: clusterOptions.defaults.preserve })
+      preserve: preserveFlag({ default: clusterOptions.preserve.default })
    };
 
    public async run(): Promise<void> {

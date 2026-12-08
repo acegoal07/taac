@@ -79,6 +79,9 @@
          },
          "ssh": {
             "description": "Commands to access the taac clusters"
+         },
+         "info": {
+            "description": "Commands used to get information about created clusters"
          }
       }
    },

@@ -5,37 +5,35 @@ import { clusterOptions } from './cluster-options.js';
 export const nodeSchema = z.object({
    count: z
       .number()
-      .min(clusterOptions.min.partition.count)
-      .default(clusterOptions.defaults.partition.count),
-   cpus: z
-      .number()
-      .min(clusterOptions.min.partition.cpus)
-      .default(clusterOptions.defaults.partition.cpus),
+      .min(clusterOptions.nodes.count.min)
+      .default(clusterOptions.nodes.count.default),
+   cpus: z.number().min(clusterOptions.nodes.cpus.min).default(clusterOptions.nodes.cpus.default),
    memory: z
       .number()
-      .min(clusterOptions.min.partition.memory)
-      .default(clusterOptions.defaults.partition.memory),
+      .min(clusterOptions.nodes.memory.min)
+      .default(clusterOptions.nodes.memory.default),
    prefix: z.string()
 });
 
 export const partitionSchema = z.object({
+   default: z.boolean().default(clusterOptions.partitions.default.default),
    name: z.string(),
    nodes: z.array(z.string())
 });
 
 export const clusterSchema = z.object({
    commands: z.array(z.string()).default([]),
-   database: z.boolean().default(clusterOptions.defaults.database),
-   module: z.string().default(clusterOptions.defaults.module),
+   database: z.boolean().default(clusterOptions.database.default),
+   module: z.string().default(clusterOptions.module.default),
    name: z.string(),
-   nodes: z.array(nodeSchema).prefault([{ prefix: 'node' }]),
-   packages: z.array(z.string()).default(clusterOptions.defaults.packages),
+   nodes: z.array(nodeSchema).prefault([{ prefix: clusterOptions.nodes.prefix.default }]),
+   packages: z.array(z.string()).default(clusterOptions.packages.default),
    partitions: z.array(partitionSchema),
    port: z
       .number()
-      .min(clusterOptions.min.port)
-      .max(clusterOptions.max.port)
-      .default(clusterOptions.defaults.port)
+      .min(clusterOptions.port.min)
+      .max(clusterOptions.port.max)
+      .default(clusterOptions.port.default)
 });
 
 export type ClusterData = z.infer<typeof clusterSchema>;

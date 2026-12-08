@@ -3,6 +3,7 @@ import { Command, ux } from '@oclif/core';
 import { commandArg, nameArg } from '../../args/index.js';
 import { checkCluster, checkDocker } from '../../lib/checkers.js';
 import Cluster from '../../lib/cluster.js';
+import { handleClusterError } from '../../lib/errors.js';
 
 export default class ClusterCreate extends Command {
    // eslint-disable-next-line perfectionist/sort-objects
@@ -31,7 +32,14 @@ export default class ClusterCreate extends Command {
       ux.action.start('Running command');
 
       // Execute command
-      const commandOutput = await cluster.execCommand(args.command);
+      let commandOutput;
+      try {
+         commandOutput = await cluster.execCommand(args.command);
+      } catch (error) {
+         ux.action.stop(ux.colorize('red', 'Failed'));
+         const message = handleClusterError(error);
+         this.error(ux.colorize('red', `Failed to execute command.\n${message}`));
+      }
 
       if (commandOutput === undefined) {
          ux.action.stop(ux.colorize('red', 'Failed'));

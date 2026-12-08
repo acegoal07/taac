@@ -5,13 +5,13 @@ import { nameArg } from '../../args/index.js';
 import { checkCluster, checkDocker } from '../../lib/checkers.js';
 import Cluster from '../../lib/cluster.js';
 
-export default class SSHIndex extends Command {
+export default class SshIndex extends Command {
    static override readonly args = { name: nameArg() };
 
    static override readonly description = 'SSH into a running taac clusters';
 
    public async run(): Promise<void> {
-      const { args } = await this.parse(SSHIndex);
+      const { args } = await this.parse(SshIndex);
 
       this.log();
 

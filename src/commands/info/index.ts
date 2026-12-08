@@ -6,17 +6,17 @@ import { formatFlag } from '../../flags/index.js';
 import { checkCluster } from '../../lib/checkers.js';
 import Cluster from '../../lib/cluster.js';
 
-export default class ClusterInfo extends Command {
+export default class InfoIndex extends Command {
    static override readonly args = { name: nameArg() };
 
-   static override readonly description = 'Gets info about a taac cluster';
+   static override readonly description = "Get's info about a taac cluster";
 
    static override readonly flags = {
       format: formatFlag({ default: 'table', options: ['table', 'json', 'list'] })
    };
 
    public async run(): Promise<void> {
-      const { args, flags } = await this.parse(ClusterInfo);
+      const { args, flags } = await this.parse(InfoIndex);
 
       this.log();
 
@@ -49,11 +49,13 @@ export default class ClusterInfo extends Command {
          ['Live', live]
       ];
 
+      this.log();
+
       switch (flags.format) {
          // Raw json output
          case 'json': {
             this.log(
-               `\n${JSON.stringify(
+               JSON.stringify(
                   {
                      accountingDatabase: json.database,
                      commands: json.commands,
@@ -68,7 +70,7 @@ export default class ClusterInfo extends Command {
                   },
                   null,
                   2
-               )}`
+               )
             );
 
             return this.exit(0);
@@ -76,7 +78,6 @@ export default class ClusterInfo extends Command {
 
          // Concise list output
          case 'list': {
-            this.log();
             for (const [key, value] of info) {
                this.log(`${ux.colorize('cyan', `${key}:`)} ${value}`);
             }

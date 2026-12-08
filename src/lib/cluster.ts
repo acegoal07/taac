@@ -73,10 +73,12 @@ export default class Cluster {
          await appendFile(path.join(this.path, 'known_hosts'), `login ${loginKeyPair.public}\n`);
 
          // Generate database keys
-         createKeyPair(
-            authorizedKeys,
-            path.join(this.path, 'hostkeys', 'database_ssh_host_ed25519_key')
-         );
+         if (options.database) {
+            createKeyPair(
+               authorizedKeys,
+               path.join(this.path, 'hostkeys', 'database_ssh_host_ed25519_key')
+            );
+         }
 
          // Generate node host keys
          await Promise.all(
@@ -206,16 +208,7 @@ export default class Cluster {
     * @returns The outcome of the command
     */
    async execCommand(command: string): Promise<IDockerComposeResult | undefined> {
-      const clusterInformation = await ps({ cwd: this.path });
-      const loginContainer = clusterInformation.data.services.find(
-         ({ name }) => name === `${this.name}-login`
-      );
-
-      if (!loginContainer) {
-         return;
-      }
-
-      return exec(loginContainer.name, command);
+      return exec('login', command, { cwd: this.path });
    }
 
    /**

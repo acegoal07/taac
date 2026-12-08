@@ -29,5 +29,5 @@ SlurmdSpoolDir=/slurm/spool
 NodeName=<%= node.prefix %>[01-<%= String(node.count).padStart(2, '0') %>] CPUs=<%= node.cpus %> RealMemory=<%= node.memory %> State=UNKNOWN
 <% }) %>
 <% it.partitions.forEach(partition => { %>
-PartitionName=<%= partition.name %> Nodes=<%= partition.nodes.join(',') %> Default=YES MaxTime=INFINITE State=UP
+PartitionName=<%= partition.name %> Nodes=<%= partition.nodes.join(',') %> Default=<%= partition.default ? 'YES' : 'NO'%> MaxTime=INFINITE State=UP
 <% }) %>
