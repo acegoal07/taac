@@ -3,11 +3,8 @@ import { Command, ux } from '@oclif/core';
 import { nameArg } from '../../args/index.js';
 import {
    commandsFlag,
-   cpusFlag,
    databaseFlag,
-   memoryFlag,
    moduleFlag,
-   nodesFlag,
    packagesFlag,
    portFlag
 } from '../../flags/index.js';
@@ -22,18 +19,9 @@ export default class ClusterEdit extends Command {
    static override readonly description = 'Edits a taac cluster';
    static override readonly flags = {
       commands: commandsFlag(),
-      cpus: cpusFlag({
-         min: clusterOptions.nodes.cpus.min
-      }),
       database: databaseFlag(),
-      memory: memoryFlag({
-         min: clusterOptions.nodes.memory.min
-      }),
       module: moduleFlag({
          options: clusterOptions.module.options
-      }),
-      nodes: nodesFlag({
-         min: clusterOptions.nodes.count.min
       }),
       packages: packagesFlag(),
       port: portFlag({
