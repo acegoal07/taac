@@ -48,7 +48,7 @@ export default class ClusterExport extends Command {
             this.log(
                ux.colorize(
                   'green',
-                  `\nSuccessfully copied ${args.name} cluster information to ${destination}\n`
+                  `\nSuccessfully copied ${args.name} cluster information to:\n${destination}\n`
                )
             );
          })
@@ -56,7 +56,7 @@ export default class ClusterExport extends Command {
             this.log(
                ux.colorize(
                   'red',
-                  `\nFailed to copy ${args.name} cluster information to ${destination}\n`
+                  `\nFailed to copy ${args.name} cluster information to:\n${destination}\n`
                )
             );
          });
