@@ -38,7 +38,6 @@ export default class ClusterCompose extends Command {
          clusterData = result.data;
       } catch (error) {
          ux.action.stop(ux.colorize('red', 'Failed'));
-         console.log(error);
 
          if (error instanceof z.ZodError) {
             this.error(z.prettifyError(error));

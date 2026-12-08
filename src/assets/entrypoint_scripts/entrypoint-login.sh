@@ -12,16 +12,7 @@ if [ -f /tmp/munge.key ]; then
     install -m 400 -o munge -g munge /tmp/munge.key /etc/munge/munge.key
 fi
 
-if [ "$MODULE_FRAMEWORK" = "em" ]; then
-    echo "Installing Environment Modules..."
-    dnf install -y environment-modules
-
-    echo 'module use /data/modulefiles' > /etc/profile.d/z01_modulefiles.sh
-
-    echo "Running Environment Modules setup..."
-    bash /tmp/setup_scripts/environment_modules.sh
-
-elif [ "$MODULE_FRAMEWORK" = "lmod" ]; then
+if [ "$MODULE_FRAMEWORK" = "lmod" ] && ! command -v lmod >/dev/null 2>&1; then
     echo "Installing Lmod..."
     dnf install -y Lmod
 
@@ -29,6 +20,14 @@ elif [ "$MODULE_FRAMEWORK" = "lmod" ]; then
 
     echo "Running Lmod setup..."
     bash /tmp/setup_scripts/lmod.sh
+elif [ "$MODULE_FRAMEWORK" = "em" ] && ! command -v module >/dev/null 2>&1; then
+    echo "Installing Environment Modules..."
+    dnf install -y environment-modules
+
+    echo 'module use /data/modulefiles' > /etc/profile.d/z01_modulefiles.sh
+
+    echo "Running Environment Modules setup..."
+    bash /tmp/setup_scripts/environment_modules.sh
 fi
 
 rm -rf /home/dev/setup_scripts
