@@ -105,6 +105,7 @@ nodes:
      memory: 1024
 partitions:
    - name: debug
+     default: false
      nodes:
         - node01
 database: false
