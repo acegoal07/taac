@@ -1,10 +1,12 @@
 import { Command, ux } from '@oclif/core';
-import { writeFile } from 'node:fs/promises';
+import { access, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import yaml from 'yaml';
 
 import { nameArg } from '../../args/index.js';
+import { forceFlag } from '../../flags/force.js';
 import { formatFlag } from '../../flags/index.js';
+import { outputFlag } from '../../flags/output-file.js';
 import { checkCluster } from '../../lib/checkers.js';
 import Cluster from '../../lib/cluster.js';
 
@@ -14,7 +16,9 @@ export default class ClusterExport extends Command {
       'Exports the cluster information file to the current working directory';
 
    static override readonly flags = {
-      format: formatFlag({ default: 'json', options: ['yaml', 'json'] })
+      force: forceFlag({ default: false }),
+      format: formatFlag({ default: 'json', options: ['yaml', 'json'] }),
+      outputFile: outputFlag({ default: undefined })
    };
 
    public async run(): Promise<void> {
@@ -32,10 +36,34 @@ export default class ClusterExport extends Command {
       const clusterInfo = cluster.dumpInfo();
 
       // Get the destination
-      const destination = path.join(
-         process.cwd(),
-         `${args.name}-cluster.${flags.format === 'yaml' ? 'yaml' : 'json'}`
-      );
+      let destination;
+      if (flags.outputFile) {
+         try {
+            destination = path.resolve(process.cwd(), flags.outputFile);
+         } catch {
+            this.error(ux.colorize('red', `\nCould not write to file ${destination}`));
+         }
+      } else {
+         destination = path.join(
+            process.cwd(),
+            `${args.name}-cluster.${flags.format === 'yaml' ? 'yaml' : 'json'}`
+         );
+      }
+
+      // Check to see if the file already exists
+      const does_exist: boolean = await access(destination)
+         .then(() => true)
+         .catch(() => false);
+
+      if (does_exist && !flags.force) {
+         this.log(
+            ux.colorize(
+               'yellow',
+               '\nThe file you are trying to write to already exists\nRun the command again with the -f flag to overwrite this file\n'
+            )
+         );
+         this.exit();
+      }
 
       // Write information to destination file
       await writeFile(
