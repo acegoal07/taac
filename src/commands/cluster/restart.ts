@@ -3,7 +3,7 @@ import { Command, ux } from '@oclif/core';
 import { nameArg } from '../../args/index.js';
 import { checkCluster, checkDocker } from '../../lib/checkers.js';
 import Cluster from '../../lib/cluster.js';
-import { handleClusterError } from '../../lib/erros.js';
+import { handleClusterError } from '../../lib/errors.js';
 
 export default class ClusterRestart extends Command {
    static override readonly args = { name: nameArg() };
@@ -64,12 +64,10 @@ export default class ClusterRestart extends Command {
          .catch((error: unknown) => {
             ux.action.stop(ux.colorize('red', 'Failed'));
 
-            const errorMessage = handleClusterError(error);
-
             this.error(
                ux.colorize(
                   'red',
-                  `\nAn error occurred while starting the cluster:\n${errorMessage}`
+                  `\nAn error occurred while starting the cluster:\n${handleClusterError(error)}`
                )
             );
          });

@@ -5,15 +5,19 @@ import { parse as parseYaml } from 'yaml';
 import z from 'zod';
 
 import { fileArg } from '../../args/index.js';
+import { autostartFlag } from '../../flags/index.js';
 import { type ClusterData, clusterSchema } from '../../lib/cluster-schema.js';
 import Cluster from '../../lib/cluster.js';
+import { handleClusterError } from '../../lib/errors.js';
 
 export default class ClusterCompose extends Command {
    static override readonly args = { file: fileArg() };
    static override readonly description = 'Creates a cluster using the compose file provided';
 
+   static override readonly flags = { autostart: autostartFlag({ default: false }) };
+
    public async run() {
-      const { args } = await this.parse(ClusterCompose);
+      const { args, flags } = await this.parse(ClusterCompose);
 
       this.log();
 
@@ -65,9 +69,57 @@ export default class ClusterCompose extends Command {
          this.log(
             ux.colorize(
                'green',
-               `\nThe ${cluster.name} cluster has been saved to:\n${cluster.path}\n\nYou can now start up the cluster using:\ntaac cluster:start ${cluster.name}\n`
+               `\nThe ${cluster.name} cluster has been saved to:\n${cluster.path}`
             )
          );
+
+         // Show how to start if autostart isn't enabled
+         if (!flags.autostart) {
+            this.log(
+               ux.colorize(
+                  'green',
+                  `\n\nYou can now start up the cluster using:\ntaac cluster:start ${cluster.name}\n`
+               )
+            );
+
+            this.exit(0);
+         }
+
+         // Start the cluster if autostart is enabled
+         ux.action.start(`Starting ${cluster.name}`);
+
+         this.log(
+            ux.colorize(
+               'yellow',
+               '\nIf this is your first time starting the cluster\nit can take a while to create the image so be patient\n'
+            )
+         );
+
+         await cluster
+            .start()
+            .then(() => {
+               ux.action.stop(ux.colorize('green', 'Successful'));
+               this.log(
+                  ux.colorize(
+                     'green',
+                     `\n${cluster.name} has been started and can now be connect to using:\ntaac ssh ${cluster.name}\n`
+                  ) +
+                  ux.colorize(
+                     'yellow',
+                     '\nSome nodes might still be starting so might not be accessible straight away\n'
+                  )
+               );
+            })
+            .catch((error: unknown) => {
+               ux.action.stop(ux.colorize('red', 'Failed'));
+
+               this.error(
+                  ux.colorize(
+                     'red',
+                     `\nAn error occurred while starting the cluster:\n${handleClusterError(error)}`
+                  )
+               );
+            });
       } else {
          ux.action.stop(ux.colorize('red', 'Failed'));
          this.error(ux.colorize('red', 'Failed to create a cluster'));
