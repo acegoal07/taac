@@ -99,7 +99,7 @@ export default class ClusterEdit extends Command {
          });
          ux.action.stop(ux.colorize('green', 'Successful'));
          this.log(
-            ux.colorize('green', `\nSuccessfully update ${cluster.name} with it's new option's\n`)
+            ux.colorize('green', `\nSuccessfully updated ${cluster.name} with its new options\n`)
          );
       } else {
          await cluster.destroy();
