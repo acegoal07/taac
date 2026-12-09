@@ -5,11 +5,17 @@ import { clusterOptions } from './cluster-options.js';
 export const nodeSchema = z.object({
    count: z
       .number()
+      .int()
       .min(clusterOptions.nodes.count.min)
       .default(clusterOptions.nodes.count.default),
-   cpus: z.number().min(clusterOptions.nodes.cpus.min).default(clusterOptions.nodes.cpus.default),
+   cpus: z
+      .number()
+      .int()
+      .min(clusterOptions.nodes.cpus.min)
+      .default(clusterOptions.nodes.cpus.default),
    memory: z
       .number()
+      .int()
       .min(clusterOptions.nodes.memory.min)
       .default(clusterOptions.nodes.memory.default),
    prefix: z
@@ -41,6 +47,7 @@ export const clusterSchema = z.object({
    partitions: z.array(partitionSchema),
    port: z
       .number()
+      .int()
       .min(clusterOptions.port.min)
       .max(clusterOptions.port.max)
       .default(clusterOptions.port.default)
