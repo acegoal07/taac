@@ -88,10 +88,6 @@ export function validateClusterData(data: ClusterData): {
       }
 
       partitionNames.add(partition.name);
-
-      if (partition.nodes.length === 0) {
-         reasons.push(`Partition "${partition.name}" must contain at least one node`);
-      }
    }
 
    // Check if there are any duplicate partition names
