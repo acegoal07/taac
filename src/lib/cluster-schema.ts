@@ -34,7 +34,7 @@ export const partitionSchema = z.object({
 export const clusterSchema = z.object({
    commands: z.array(z.string().trim().min(1)).default([]),
    database: z.boolean().default(clusterOptions.database.default),
-   module: z.string().trim().min(1).default(clusterOptions.module.default),
+   module: z.enum(clusterOptions.module.options).default(clusterOptions.module.default),
    name: z.string().min(1).max(clusterOptions.name.max).regex(clusterOptions.name.pattern),
    nodes: z.array(nodeSchema).prefault([{ prefix: clusterOptions.nodes.prefix.default }]),
    packages: z.array(z.string().trim().min(1)).default(clusterOptions.packages.default),
