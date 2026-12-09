@@ -16,7 +16,7 @@ export const nodeSchema = z.object({
       .string()
       .trim()
       .min(1)
-      .max(clusterOptions.nodes.prefix.maxLength)
+      .max(clusterOptions.nodes.prefix.max)
       .regex(clusterOptions.nodes.prefix.pattern)
 });
 
@@ -26,7 +26,7 @@ export const partitionSchema = z.object({
       .string()
       .trim()
       .min(1)
-      .max(clusterOptions.partitions.name.maxLength)
+      .max(clusterOptions.partitions.name.max)
       .regex(clusterOptions.partitions.name.pattern),
    nodes: z.array(z.string().trim().min(1))
 });
@@ -35,7 +35,7 @@ export const clusterSchema = z.object({
    commands: z.array(z.string().trim().min(1)).default([]),
    database: z.boolean().default(clusterOptions.database.default),
    module: z.string().trim().min(1).default(clusterOptions.module.default),
-   name: z.string().min(1).max(clusterOptions.name.maxLength).regex(clusterOptions.name.pattern),
+   name: z.string().min(1).max(clusterOptions.name.max).regex(clusterOptions.name.pattern),
    nodes: z.array(nodeSchema).prefault([{ prefix: clusterOptions.nodes.prefix.default }]),
    packages: z.array(z.string().trim().min(1)).default(clusterOptions.packages.default),
    partitions: z.array(partitionSchema),

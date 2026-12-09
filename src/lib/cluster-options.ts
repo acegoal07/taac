@@ -14,7 +14,7 @@ export const clusterOptions = {
    },
    name: {
       default: 'taac',
-      maxLength: 25,
+      max: 25,
       pattern: /^[a-z0-9][a-z0-9_\-]*$/v
    },
    nodes: {
@@ -32,7 +32,7 @@ export const clusterOptions = {
       },
       prefix: {
          default: 'node',
-         maxLength: 25,
+         max: 25,
          pattern: /^[a-z0-9][a-z0-9_\-]*$/v
       }
    },
@@ -45,7 +45,7 @@ export const clusterOptions = {
       },
       name: {
          default: 'debug',
-         maxLength: 25,
+         max: 25,
          pattern: /^[a-z0-9][a-z0-9_\-]*$/v
       }
    },
