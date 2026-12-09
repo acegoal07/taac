@@ -46,15 +46,13 @@ export default class DestroyAll extends Command {
       // Handle deleting the containers and removing their files
       ux.action.start('Removing clusters');
       await Promise.all(
-         clusters.map(async (name) => {
-            await new Cluster(name).destroy(flags.preserve);
-         })
-      ).then(() => {
+         clusters.map(async (name) => new Cluster(name).destroy(flags.preserve))
+      ).then((results) => {
          ux.action.stop(ux.colorize('green', 'Successful'));
          this.log(
             ux.colorize(
                'green',
-               `\nRemoved ${clusters.length} ${clusters.length > 1 ? 'clusters' : 'cluster'}\n`
+               `\nSuccessfully removed ${results.filter(Boolean).length}/${clusters.length} ${clusters.length > 1 ? 'clusters' : 'cluster'}\n`
             )
          );
       });
