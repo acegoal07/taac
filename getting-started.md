@@ -105,6 +105,7 @@ nodes:
      memory: 1024
 partitions:
    - name: compute
+     default: true
      nodes:
         - node01
         - node02
