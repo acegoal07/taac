@@ -12,12 +12,22 @@ export const nodeSchema = z.object({
       .number()
       .min(clusterOptions.nodes.memory.min)
       .default(clusterOptions.nodes.memory.default),
-   prefix: z.string().trim().min(1)
+   prefix: z
+      .string()
+      .trim()
+      .min(1)
+      .max(clusterOptions.nodes.prefix.maxLength)
+      .regex(clusterOptions.nodes.prefix.pattern)
 });
 
 export const partitionSchema = z.object({
    default: z.boolean().default(clusterOptions.partitions.default.default),
-   name: z.string().trim().min(1),
+   name: z
+      .string()
+      .trim()
+      .min(1)
+      .max(clusterOptions.partitions.name.maxLength)
+      .regex(clusterOptions.partitions.name.pattern),
    nodes: z.array(z.string().trim().min(1))
 });
 

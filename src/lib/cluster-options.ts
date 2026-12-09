@@ -31,7 +31,9 @@ export const clusterOptions = {
          min: 1024
       },
       prefix: {
-         default: 'node'
+         default: 'node',
+         maxLength: 25,
+         pattern: /^[a-z0-9][a-z0-9_\-]*$/v
       }
    },
    packages: {
@@ -42,7 +44,9 @@ export const clusterOptions = {
          default: false
       },
       name: {
-         default: 'debug'
+         default: 'debug',
+         maxLength: 25,
+         pattern: /^[a-z0-9][a-z0-9_\-]*$/v
       }
    },
    port: {

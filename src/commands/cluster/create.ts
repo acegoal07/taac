@@ -116,7 +116,7 @@ export default class ClusterCreate extends Command {
             this.log(
                ux.colorize(
                   'green',
-                  `\n\nYou can now start up the cluster using:\ntaac cluster:start ${cluster.name}\n`
+                  `\nYou can now start up the cluster using:\ntaac cluster:start ${cluster.name}\n`
                )
             );
 
