@@ -59,8 +59,8 @@ export function validateName(value: string): string {
       throw new Error('The name cannot be empty');
    }
 
-   if (value.length > clusterOptions.name.maxLength) {
-      throw new Error(`The name cannot be more than ${clusterOptions.name.maxLength} characters`);
+   if (value.length > clusterOptions.name.max) {
+      throw new Error(`The name cannot be more than ${clusterOptions.name.max} characters`);
    }
 
    if (!clusterOptions.name.pattern.test(value)) {

@@ -1,4 +1,5 @@
 import { Command, ux } from '@oclif/core';
+import { rename, rm } from 'node:fs/promises';
 
 import { nameArg } from '../../args/index.js';
 import {
@@ -75,20 +76,34 @@ export default class ClusterEdit extends Command {
          this.error(ux.colorize('yellow', 'No changes were made'));
       }
 
-      // Destroys the cluster
-      ux.action.start('Clearing old cluster information');
-      if (await cluster.destroy()) {
+      // Switch current cluster to a .bak so it can be restored if something goes wrong
+      ux.action.start('Backing up old cluster');
+
+      const backupPath = `${cluster.path}.${Date.now()}.bak`;
+
+      try {
+         await cluster.destroy(true);
+         await rename(cluster.path, backupPath);
          ux.action.stop(ux.colorize('green', 'Successful'));
-      } else {
+      } catch {
          ux.action.stop(ux.colorize('red', 'Failed'));
-         this.error(ux.colorize('red', 'Failed to clear old cluster information'));
+         this.error(ux.colorize('red', 'Failed to backup cluster'));
       }
 
       // Create updated cluster
       ux.action.start('Updating cluster with new options');
       if (await cluster.create(updatedCluster)) {
+         await rm(backupPath, {
+            force: true,
+            recursive: true
+         });
          ux.action.stop(ux.colorize('green', 'Successful'));
+         this.log(
+            ux.colorize('green', `\nSuccessfully update ${cluster.name} with it's new option's\n`)
+         );
       } else {
+         await cluster.destroy();
+         await rename(backupPath, cluster.path);
          ux.action.stop(ux.colorize('red', 'Failed'));
          this.error(ux.colorize('red', 'Failed to update cluster with new options'));
       }
