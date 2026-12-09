@@ -1,13 +1,9 @@
 import { Command, ux } from '@oclif/core';
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
-import { parse as parseYaml } from 'yaml';
-import z from 'zod';
 
 import { fileArg } from '../../args/index.js';
 import { autostartFlag } from '../../flags/index.js';
-import { type ClusterData, clusterSchema } from '../../lib/cluster-schema.js';
 import Cluster from '../../lib/cluster.js';
+import { readAndValidateCompose, validateClusterData } from '../../lib/compose-validators.js';
 import { handleClusterError } from '../../lib/errors.js';
 
 export default class ClusterCompose extends Command {
@@ -24,26 +20,20 @@ export default class ClusterCompose extends Command {
       // Check the compose
       ux.action.start('Checking compose');
 
-      let clusterData: ClusterData;
-
-      try {
-         const file = await readFile(path.resolve(args.file), 'utf8');
-         const result = clusterSchema.safeParse(parseYaml(file));
-
-         if (!result.success) {
-            ux.action.stop(ux.colorize('red', 'Failed'));
-            this.error(z.prettifyError(result.error));
+      const clusterData = await readAndValidateCompose(args.file).catch((error: unknown) => {
+         ux.action.stop(ux.colorize('red', 'error'));
+         if (error instanceof Error) {
+            this.error(ux.colorize('red', error.message));
+         } else {
+            this.error(ux.colorize('red', 'An unknown error occurred'));
          }
+      });
 
-         clusterData = result.data;
-      } catch (error) {
-         ux.action.stop(ux.colorize('red', 'Failed'));
+      const valid = validateClusterData(clusterData);
 
-         if (error instanceof z.ZodError) {
-            this.error(z.prettifyError(error));
-         }
-
-         this.error('Could not read or parse compose file');
+      if (!valid.valid) {
+         ux.action.stop(ux.colorize('red', 'error'));
+         this.error(ux.colorize('red', valid.reason ?? 'Unknown error'));
       }
 
       ux.action.stop(ux.colorize('green', 'successful'));
