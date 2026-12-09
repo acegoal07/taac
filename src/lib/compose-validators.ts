@@ -1,17 +1,21 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parse as parseYaml } from 'yaml';
-import z from 'zod';
 
 import { type ClusterData, clusterSchema } from './cluster-schema.js';
 
-export async function readAndValidateCompose(fileName: string): Promise<ClusterData> {
+/**
+ * Reads and validates the cluster schema
+ * @param filePath The filepath of the file to validate
+ * @returns The cluster information
+ */
+export async function readAndValidateCompose(filePath: string): Promise<ClusterData> {
    let file: string;
 
    try {
-      file = await readFile(path.resolve(fileName), 'utf8');
+      file = await readFile(path.resolve(filePath), 'utf8');
    } catch (error) {
-      throw new Error(`Failed to read compose file: ${fileName}`, {
+      throw new Error(`Failed to read compose file: ${filePath}`, {
          cause: error
       });
    }
@@ -21,66 +25,71 @@ export async function readAndValidateCompose(fileName: string): Promise<ClusterD
    try {
       yaml = parseYaml(file);
    } catch (error) {
-      throw new Error(`Failed to parse YAML in: ${fileName}`, {
+      throw new Error(`Failed to parse YAML in: ${filePath}`, {
          cause: error
       });
    }
 
-   try {
-      return clusterSchema.parse(yaml);
-   } catch (error) {
-      if (error instanceof z.ZodError) {
-         throw new Error(`Invalid compose file: ${fileName}`, {
-            cause: error
-         });
-      }
+   const result = clusterSchema.safeParse(yaml);
 
-      throw error;
+   if (!result.success) {
+      throw new Error(`Invalid compose file: ${filePath}`, {
+         cause: result.error
+      });
    }
+
+   return result.data;
 }
 
-export type ClusterValidation = {
+/**
+ * Validates the cluster information
+ * @param data The data to validate
+ * @returns The results from the validation
+ */
+export function validateClusterData(data: ClusterData): {
    reason?: string;
    valid: boolean;
-};
-
-export function validateClusterData(data: ClusterData): ClusterValidation {
+} {
    const reasons: string[] = [];
 
-   // Check for duplicate nodes
-   const nodeList = data.nodes.flatMap((node) => {
-      const nodes: string[] = [];
+   // Generate nodes and check for duplicates
+   const nodeSet = new Set<string>();
+   const duplicates = new Set<string>();
 
+   for (const node of data.nodes) {
       for (let i = 0; i < node.count; i++) {
-         nodes.push(`${node.prefix}${String(i + 1).padStart(2, '0')}`);
+         const name = `${node.prefix}${String(i + 1).padStart(2, '0')}`;
+
+         if (nodeSet.has(name)) {
+            duplicates.add(name);
+         }
+
+         nodeSet.add(name);
       }
-
-      return nodes;
-   });
-
-   const duplicates = findDuplicates(nodeList);
-
-   if (duplicates.length > 0) {
-      reasons.push(`There are duplicate nodes in the nodelist: ${duplicates.join(', ')}`);
    }
 
-   // Check that all nodes are a part of at least one partition
-   const flattenedParitions = new Set(data.partitions.flatMap((partition) => partition.nodes));
+   if (duplicates.size > 0) {
+      reasons.push(`There are duplicate nodes in the nodelist: ${[...duplicates].join(', ')}`);
+   }
 
-   const nodesWithoutPartitions = nodeList.filter((value) => !flattenedParitions.has(value));
-   if (nodesWithoutPartitions.length > 0) {
+   // Collect partition nodes
+   const partitionNodes = new Set(data.partitions.flatMap((partition) => partition.nodes));
+
+   // Check that all nodes belong to at least one partition
+   const nodesWithoutPartitions = nodeSet.difference(partitionNodes);
+
+   if (nodesWithoutPartitions.size > 0) {
       reasons.push(
-         `There are nodes that aren't in a partition: ${nodesWithoutPartitions.join(', ')}`
+         `There are nodes that aren't in a partition: ${[...nodesWithoutPartitions].join(', ')}`
       );
    }
 
-   // Check that partitions contain valid nodes
-   const invalidPartitionNodes = [...flattenedParitions].filter(
-      (value) => !nodeList.includes(value)
-   );
-   if (invalidPartitionNodes.length > 0) {
+   // Check that partitions only contain valid nodes
+   const invalidPartitionNodes = partitionNodes.difference(nodeSet);
+
+   if (invalidPartitionNodes.size > 0) {
       reasons.push(
-         `There are partitions that have invalid node names as their nodes: ${invalidPartitionNodes.join(', ')}`
+         `There are partitions that have invalid node names as their nodes: ${[...invalidPartitionNodes].join(', ')}`
       );
    }
 
@@ -91,22 +100,5 @@ export function validateClusterData(data: ClusterData): ClusterValidation {
       };
    }
 
-   return {
-      valid: true
-   };
-}
-
-function findDuplicates(arr: string[]): string[] {
-   const seen = new Set<string>();
-   const duplicates = new Set<string>();
-
-   for (const node of arr) {
-      if (seen.has(node)) {
-         duplicates.add(node);
-      }
-
-      seen.add(node);
-   }
-
-   return [...duplicates];
+   return { valid: true };
 }

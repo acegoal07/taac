@@ -50,7 +50,7 @@ export default class ClusterCompose extends Command {
          this.log(
             ux.colorize(
                'green',
-               `\nCluster configuration valid\nTo create this cluster run:\ntaac cluster:compose ${newCommand}\n`
+               `\nCluster configuration valid\n\nTo create this cluster run:\ntaac cluster:compose ${newCommand}\n`
             )
          );
          this.exit();
@@ -111,10 +111,10 @@ export default class ClusterCompose extends Command {
                      'green',
                      `\n${cluster.name} has been started and can now be connected to using:\ntaac ssh ${cluster.name}\n`
                   ) +
-                     ux.colorize(
-                        'yellow',
-                        '\nSome nodes might still be starting so might not be accessible straight away\n'
-                     )
+                  ux.colorize(
+                     'yellow',
+                     '\nSome nodes might still be starting so might not be accessible straight away\n'
+                  )
                );
             })
             .catch((error: unknown) => {
