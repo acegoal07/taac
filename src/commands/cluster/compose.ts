@@ -1,8 +1,7 @@
 import { Command, ux } from '@oclif/core';
 
 import { fileArg } from '../../args/index.js';
-import { dryRunFlag } from '../../flags/dry-run.js';
-import { autostartFlag } from '../../flags/index.js';
+import { autostartFlag, dryRunFlag } from '../../flags/index.js';
 import Cluster from '../../lib/cluster.js';
 import { readAndValidateCompose, validateClusterData } from '../../lib/compose-validators.js';
 import { handleClusterError } from '../../lib/errors.js';
@@ -33,6 +32,7 @@ export default class ClusterCompose extends Command {
          }
       });
 
+      // Make sure the cluster data is valid
       const valid = validateClusterData(clusterData);
 
       if (!valid.valid) {
@@ -42,6 +42,7 @@ export default class ClusterCompose extends Command {
 
       ux.action.stop(ux.colorize('green', 'successful'));
 
+      // If dry run is enabled stop early and show the user how to use
       if (flags.dryrun) {
          const newCommand = this.argv
             .filter((value) => value !== '--dryrun' && value !== '-D')
@@ -49,7 +50,7 @@ export default class ClusterCompose extends Command {
          this.log(
             ux.colorize(
                'green',
-               `Cluster configuration valid.\nRun:\ntaac cluster:compose ${newCommand}\nto create this cluster`
+               `\nCluster configuration valid\nTo create this cluster run:\ntaac cluster:compose ${newCommand}\n`
             )
          );
          this.exit();
