@@ -9,3 +9,4 @@ oclif.manifest.json
 yarn.lock
 pnpm-lock.yaml
 compose.json
+tsconfig.tsbuildinfo
