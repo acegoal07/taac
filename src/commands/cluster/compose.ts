@@ -1,6 +1,7 @@
 import { Command, ux } from '@oclif/core';
 
 import { fileArg } from '../../args/index.js';
+import { dryRunFlag } from '../../flags/dry-run.js';
 import { autostartFlag } from '../../flags/index.js';
 import Cluster from '../../lib/cluster.js';
 import { readAndValidateCompose, validateClusterData } from '../../lib/compose-validators.js';
@@ -10,7 +11,10 @@ export default class ClusterCompose extends Command {
    static override readonly args = { file: fileArg() };
    static override readonly description = 'Creates a cluster using the compose file provided';
 
-   static override readonly flags = { autostart: autostartFlag({ default: false }) };
+   static override readonly flags = {
+      autostart: autostartFlag({ default: false }),
+      dryrun: dryRunFlag({ default: false })
+   };
 
    public async run() {
       const { args, flags } = await this.parse(ClusterCompose);
@@ -37,6 +41,19 @@ export default class ClusterCompose extends Command {
       }
 
       ux.action.stop(ux.colorize('green', 'successful'));
+
+      if (flags.dryrun) {
+         const newCommand = this.argv
+            .filter((value) => value !== '--dryrun' && value !== '-D')
+            .join(' ');
+         this.log(
+            ux.colorize(
+               'green',
+               `Cluster configuration valid.\nRun:\ntaac cluster:compose ${newCommand}\nto create this cluster`
+            )
+         );
+         this.exit();
+      }
 
       // Create the cluster
       ux.action.start('Creating cluster');
