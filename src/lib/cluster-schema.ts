@@ -5,32 +5,49 @@ import { clusterOptions } from './cluster-options.js';
 export const nodeSchema = z.object({
    count: z
       .number()
+      .int()
       .min(clusterOptions.nodes.count.min)
       .default(clusterOptions.nodes.count.default),
-   cpus: z.number().min(clusterOptions.nodes.cpus.min).default(clusterOptions.nodes.cpus.default),
+   cpus: z
+      .number()
+      .int()
+      .min(clusterOptions.nodes.cpus.min)
+      .default(clusterOptions.nodes.cpus.default),
    memory: z
       .number()
+      .int()
       .min(clusterOptions.nodes.memory.min)
       .default(clusterOptions.nodes.memory.default),
-   prefix: z.string().trim().min(1)
+   prefix: z
+      .string()
+      .trim()
+      .min(1)
+      .max(clusterOptions.nodes.prefix.max)
+      .regex(clusterOptions.nodes.prefix.pattern)
 });
 
 export const partitionSchema = z.object({
    default: z.boolean().default(clusterOptions.partitions.default.default),
-   name: z.string().trim().min(1),
-   nodes: z.array(z.string().trim().min(1))
+   name: z
+      .string()
+      .trim()
+      .min(1)
+      .max(clusterOptions.partitions.name.max)
+      .regex(clusterOptions.partitions.name.pattern),
+   nodes: z.array(z.string().trim().min(1)).min(1)
 });
 
 export const clusterSchema = z.object({
    commands: z.array(z.string().trim().min(1)).default([]),
    database: z.boolean().default(clusterOptions.database.default),
-   module: z.string().trim().min(1).default(clusterOptions.module.default),
-   name: z.string().min(1).max(clusterOptions.name.maxLength).regex(clusterOptions.name.pattern),
+   module: z.enum(clusterOptions.module.options).default(clusterOptions.module.default),
+   name: z.string().min(1).max(clusterOptions.name.max).regex(clusterOptions.name.pattern),
    nodes: z.array(nodeSchema).prefault([{ prefix: clusterOptions.nodes.prefix.default }]),
    packages: z.array(z.string().trim().min(1)).default(clusterOptions.packages.default),
-   partitions: z.array(partitionSchema),
+   partitions: z.array(partitionSchema).min(1),
    port: z
       .number()
+      .int()
       .min(clusterOptions.port.min)
       .max(clusterOptions.port.max)
       .default(clusterOptions.port.default)

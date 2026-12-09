@@ -33,13 +33,13 @@ export default class InfoIndex extends Command {
          this.error('Could not retrieve cluster information');
       }
 
-      // cluster information
+      // Cluster information
       const isLive = await cluster.isUp();
       const live = isLive ? ux.colorize('green', 'Yes') : ux.colorize('red', 'No');
       const database = json.database ? ux.colorize('green', 'Yes') : ux.colorize('red', 'No');
       const { path } = cluster;
 
-      // information array
+      // Information array
       const info: Array<Array<number | string>> = [
          ['Name', json.name],
          ['Module', json.module],

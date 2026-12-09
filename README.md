@@ -75,7 +75,7 @@ npm i -g @acegoal07/taac
 - `taac cluster:stop <cluster_name>`: Stop a specific cluster
 - `taac cluster:compose <path_to_compose>`: Create a cluster using a compose file
    - `--autostart`: Automatically start the cluster after creation
-   - `--format`: Takes in either a `table`, `list`, or `json` option on how to format the data
+   - `--dryrun`: Checks whether the compose file is valid
 - `taac destroy:all`: Destroy all clusters
    - `--preserve`: Preserve the clusters file so it can be used to recreate the clusters later§
 - `taac destroy <cluster_name>`: Destroy a specific cluster

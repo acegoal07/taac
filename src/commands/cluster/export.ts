@@ -4,9 +4,7 @@ import path from 'node:path';
 import yaml from 'yaml';
 
 import { nameArg } from '../../args/index.js';
-import { forceFlag } from '../../flags/force.js';
-import { formatFlag } from '../../flags/index.js';
-import { outputFlag } from '../../flags/output-file.js';
+import { forceFlag, formatFlag, outputFlag } from '../../flags/index.js';
 import { checkCluster } from '../../lib/checkers.js';
 import Cluster from '../../lib/cluster.js';
 

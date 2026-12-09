@@ -5,6 +5,7 @@ A brief guide to the features of taac.
 ## Installation
 
 Ensure you have `node ^24` as well as docker with the compose feature.
+Make sure the docker service is running as well.
 
 run:
 
@@ -60,7 +61,7 @@ taac cluster:start my-cluster
 
 Be aware that if this is the first cluster you've launched, it may take a few minutes to build slurm.
 
-Once your cluster has lanched, you can connect to it by running:
+Once your cluster has launched, you can connect to it by running:
 
 ```sh
 taac ssh my-cluster
@@ -104,6 +105,7 @@ nodes:
      memory: 1024
 partitions:
    - name: compute
+     default: true
      nodes:
         - node01
         - node02
