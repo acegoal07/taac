@@ -5,6 +5,7 @@ A brief guide to the features of taac.
 ## Installation
 
 Ensure you have `node ^24` as well as docker with the compose feature.
+Make sure the docker service is running as well.
 
 run:
 
