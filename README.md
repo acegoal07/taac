@@ -70,6 +70,8 @@ npm i -g @acegoal07/taac
 - `taac cluster:exec <cluster_name> <command>`: Execute a command in a specific cluster
 - `taac cluster:export <cluster_name>`: Export the compose file of a specific cluster to the current directory
    - `--format=<format>`: Takes in either a `yaml` or `json` option on how to format the data
+- `taac cluster:recreate <cluster_name>`: Recreate a specific cluster
+   - `--autostart`: Automatically start the cluster after recreation
 - `taac cluster:restart <cluster_name>`: Restart a specific cluster
 - `taac cluster:start <cluster_name>`: Start a specific cluster
 - `taac cluster:stop <cluster_name>`: Stop a specific cluster
