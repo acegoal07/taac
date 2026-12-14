@@ -4,10 +4,19 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { appendFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import z from 'zod';
 
 import { type ClusterData } from './cluster-schema.js';
 import { pathToCLIAssets, pathToCluster } from './paths.js';
 import { createKeyPair, createNodeName } from './util.js';
+
+const clusterMetadataSchema = z.object({
+   createdAt: z.coerce.date(),
+   lastStarted: z.coerce.date().nullable(),
+   timesLaunched: z.int()
+});
+
+type ClusterMetadata = z.infer<typeof clusterMetadataSchema>;
 
 /**
  * An instance of a cluster used for management and control
@@ -151,6 +160,9 @@ export default class Cluster {
          // Generate munge key
          await writeFile(path.join(this.path, 'munge.key'), randomBytes(256));
 
+         // Create metadata file
+         await this.writeMetadata({ createdAt: new Date(), lastStarted: null, timesLaunched: 0 });
+
          // Set the class information
          this.options = options;
 
@@ -264,11 +276,28 @@ export default class Cluster {
    }
 
    /**
+    * Reads the metadata file
+    * @returns A promise resolving to the metadata
+    */
+   async readMetadata(): Promise<ClusterMetadata> {
+      const file = await readFile(path.join(this.path, 'metadata.json'), 'utf8');
+
+      return clusterMetadataSchema.parse(JSON.parse(file));
+   }
+
+   /**
     * Starts up the cluster
     * @returns The async start
     */
    async start(): Promise<IDockerComposeResult> {
-      return upAll({ cwd: this.path });
+      const result = await upAll({ cwd: this.path });
+
+      const data = await this.readMetadata();
+      data.lastStarted = new Date();
+      data.timesLaunched = (data.timesLaunched ?? 0) + 1;
+      await this.writeMetadata(data);
+
+      return result;
    }
 
    /**
@@ -277,5 +306,13 @@ export default class Cluster {
     */
    async stop(): Promise<IDockerComposeResult> {
       return stop({ cwd: this.path });
+   }
+
+   /**
+    * Writes the metadata file
+    * @param data The cluster metadata
+    */
+   async writeMetadata(data: ClusterMetadata) {
+      await writeFile(path.join(this.path, 'metadata.json'), JSON.stringify(data, null, 2), 'utf8');
    }
 }
