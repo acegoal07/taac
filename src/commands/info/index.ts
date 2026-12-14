@@ -91,7 +91,7 @@ export default class InfoIndex extends Command {
          // Concise list output
          case 'list': {
             for (const [key, value] of info) {
-               this.log(`${ux.colorize('cyan', `${key}:`)} ${value}`);
+               this.log(`${ux.colorize('cyan', key + ':')} ${value}`);
             }
 
             this.log(`${ux.colorize('cyan', 'Commands:')} ${json.commands.join(', ') || 'None'}`);

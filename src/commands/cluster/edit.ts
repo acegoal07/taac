@@ -72,19 +72,24 @@ export default class ClusterEdit extends Command {
          (key) => JSON.stringify(clusterData[key]) !== JSON.stringify(updatedCluster[key])
       );
 
-      // Make sure there is ta least one change
+      // Make sure there is at least one change
       if (!isChanged) {
          this.error(ux.colorize('yellow', 'No changes were made'));
       }
 
-      // Switch current cluster to a .bak so it can be restored if something goes wrong
+      // Copy the cluster to temp as a backup for restore on failure
       ux.action.start('Backing up old cluster');
 
       const backupPath = await mkdtemp(path.join(os.tmpdir(), 'taac-'));
 
       try {
          await cp(cluster.path, backupPath, { recursive: true });
-         await cluster.destroy(false);
+         if (!(await cluster.destroy(false))) {
+            await rm(backupPath, { force: true, recursive: true });
+            ux.action.stop(ux.colorize('red', 'Failed'));
+            this.error(ux.colorize('red', 'Failed to destroy cluster'));
+         }
+
          ux.action.stop(ux.colorize('green', 'Successful'));
       } catch {
          ux.action.stop(ux.colorize('red', 'Failed'));
