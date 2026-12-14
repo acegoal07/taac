@@ -8,7 +8,6 @@ import { pathToCluster } from '../../lib/paths.js';
 
 export default class InfoAll extends Command {
    static override readonly description = 'Lists all taac clusters that have been created';
-
    static override readonly flags = {
       format: formatFlag({ default: 'table', options: ['table', 'list', 'json'] }),
       state: stateFlag({ options: ['up', 'down'] })

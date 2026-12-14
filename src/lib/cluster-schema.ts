@@ -2,6 +2,16 @@ import z from 'zod';
 
 import { clusterOptions } from './cluster-options.js';
 
+export const userSchema = z.object({
+   sudo: z.boolean().default(clusterOptions.users.sudo.default),
+   username: z
+      .string()
+      .trim()
+      .min(1)
+      .max(clusterOptions.users.username.max)
+      .regex(clusterOptions.users.username.pattern)
+});
+
 export const nodeSchema = z.object({
    count: z
       .number()
@@ -42,15 +52,19 @@ export const clusterSchema = z.object({
    database: z.boolean().default(clusterOptions.database.default),
    module: z.enum(clusterOptions.module.options).default(clusterOptions.module.default),
    name: z.string().min(1).max(clusterOptions.name.max).regex(clusterOptions.name.pattern),
-   nodes: z.array(nodeSchema).prefault([{ prefix: clusterOptions.nodes.prefix.default }]),
+   nodes: nodeSchema.array().prefault([{ prefix: clusterOptions.nodes.prefix.default }]),
    packages: z.array(z.string().trim().min(1)).default(clusterOptions.packages.default),
-   partitions: z.array(partitionSchema).min(1),
+   partitions: partitionSchema.array().min(1),
    port: z
       .number()
       .int()
       .min(clusterOptions.port.min)
       .max(clusterOptions.port.max)
-      .default(clusterOptions.port.default)
+      .default(clusterOptions.port.default),
+   users: userSchema
+      .array()
+      .min(1)
+      .default([{ sudo: true, username: clusterOptions.users.username.default }])
 });
 
 export type ClusterData = z.infer<typeof clusterSchema>;

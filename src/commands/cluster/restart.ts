@@ -7,7 +7,6 @@ import { handleClusterError } from '../../lib/errors.js';
 
 export default class ClusterRestart extends Command {
    static override readonly args = { name: nameArg() };
-
    static override readonly description = 'Restarts a running taac cluster';
 
    public async run(): Promise<void> {

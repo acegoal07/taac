@@ -6,7 +6,6 @@ import Cluster from '../../lib/cluster.js';
 
 export default class ClusterStop extends Command {
    static override readonly args = { name: nameArg() };
-
    static override readonly description = 'Stops a running taac cluster';
 
    public async run(): Promise<void> {

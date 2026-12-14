@@ -97,7 +97,13 @@ export default class ClusterCreate extends Command {
                   )
                }
             ],
-            port: flags.port
+            port: flags.port,
+            users: [
+               {
+                  sudo: true,
+                  username: clusterOptions.users.username.default
+               }
+            ]
          })
       ) {
          // Success spinner

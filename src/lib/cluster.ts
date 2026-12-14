@@ -31,19 +31,28 @@ export default class Cluster {
     * Creates the SSH connection information for the cluster
     * @returns The SSH connection information
     */
-   async connectionInfo(): Promise<{
-      host: string;
-      port: number;
-      privateKey: string;
-      privateKeyPath: string;
-      username: string;
-   }> {
+   async connectionInfo(username?: string): Promise<
+      | undefined
+      | {
+           host: string;
+           port: number;
+           privateKey: string;
+           privateKeyPath: string;
+           username: string;
+        }
+   > {
+      username ??= this.options!.users.find((value) => value.sudo)!.username;
+
+      if (!this.hasUser(username)) {
+         return undefined;
+      }
+
       return {
          host: 'localhost',
          port: this.options?.port ?? 2200,
          privateKey: await readFile(path.join(this.path, 'cluster_key'), 'utf8'),
          privateKeyPath: path.join(this.path, 'cluster_key'),
-         username: 'dev'
+         username
       };
    }
 
@@ -54,7 +63,7 @@ export default class Cluster {
     */
    async create(options: ClusterData): Promise<boolean> {
       try {
-         // Reused variables
+         // Path to authorised keys file
          const authorizedKeys = path.join(this.path, 'authorized_keys');
 
          // Make required directories
@@ -62,7 +71,7 @@ export default class Cluster {
          await mkdir(path.join(this.path, 'hostkeys'), { recursive: true });
          await mkdir(path.join(this.path, 'conf'), { recursive: true });
 
-         //  Generate cluster keys
+         // Generate cluster keys
          createKeyPair(authorizedKeys, path.join(this.path, 'cluster_key'));
 
          // Generate login node keys
@@ -209,6 +218,15 @@ export default class Cluster {
     */
    exists(): boolean {
       return this.options !== undefined;
+   }
+
+   /**
+    * Checks whether or not the cluster has a user with the given username
+    * @param username The username to check for
+    * @returns Whether or not a user with that username exists
+    */
+   hasUser(username: string): boolean {
+      return this.options?.users.some((value) => value.username === username) ?? false;
    }
 
    /**

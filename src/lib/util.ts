@@ -71,3 +71,26 @@ export function validateName(value: string): string {
 
    return value;
 }
+
+/**
+ * Validates the username
+ * @param value The username to validate
+ * @returns The validated name
+ */
+export function validateUser(value: string): string {
+   if (value.length === 0) {
+      throw new Error('The username cannot be empty');
+   }
+
+   if (value.length > clusterOptions.users.username.max) {
+      throw new Error(`The username cannot be more than ${clusterOptions.name.max} characters`);
+   }
+
+   if (!clusterOptions.users.username.pattern.test(value)) {
+      throw new Error(
+         'The username must start with a lowercase letter or number and contain only lowercase letters and numbers'
+      );
+   }
+
+   return value;
+}

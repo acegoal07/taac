@@ -64,7 +64,7 @@ npm i -g @acegoal07/taac
 - `taac cluster:edit <cluster_name>`: Edit the configuration of a specific cluster
    - `--port=<port_number>`: Specify the port number for the cluster
    - `--database`: whether to include a database in the cluster
-   - `--module=<module_name>`: which module manager to use (default is `Lmod`) available options are `lmod` and `em`
+   - `--module=<module_name>`: which module manager to use (default is `Lmod`) available options are `lmod` and `em`§
    - `--packages=<packages_name>`: Specify any extra packages to be installed in the cluster (comma-separated list)(Environment Modules)
    - `--commands=<command>`: Specify any extra commands to be executed in the cluster (comma-separated list) (run before packages installation)
 - `taac cluster:exec <cluster_name> <command>`: Execute a command in a specific cluster
@@ -81,8 +81,11 @@ npm i -g @acegoal07/taac
 - `taac destroy <cluster_name>`: Destroy a specific cluster
    - `--preserve`: Preserve the clusters file so it can be used to recreate the clusters later
 - `taac ssh <cluster_name>`: SSH into a specific cluster
+   - `--user=<username>`: Specify the username to use for SSH connection (default is the first sudo user)
 - `taac ssh:forward <cluster_name> <remote_port>`: Forward a local port to a remote port in a specific cluster
+   - `--user=<username>`: Specify the username to use for SSH connection (default is the first sudo user)
 - `taac ssh:info <cluster_name>`: Get SSH connection information for a specific cluster
+   - `--user=<username>`: Specify the username to use for SSH connection (default is the first sudo user)
 - `taac info <cluster_name>`: Get information about a specific cluster
    - `--format=<format>`: Takes in either a `table`, `list`, or `json` option on how to format the data
 - `taac info:all`: List all available clusters
@@ -108,6 +111,11 @@ partitions:
      default: false
      nodes:
         - node01
+users:
+   - username: dev
+     sudo: true
+   - username: user
+     sudo: false
 database: false
 commands: []
 packages: []

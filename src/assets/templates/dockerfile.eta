@@ -70,10 +70,19 @@ RUN groupadd -r slurm \
   /var/log/munge /var/lib/munge \
   /run/munge /etc/munge \
   && chown -R slurm:slurm /var/log/slurm /slurm \
-  && useradd -m dev \
-  && mkdir -p /etc/sudoers.d \
-  && echo "dev ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/dev \
-  && chmod 0440 /etc/sudoers.d/dev
+  && mkdir -p /etc/sudoers.d 
+
+# Add users
+<% for (const user of it.users) { %>
+RUN useradd -m <%= user.username %> 
+
+# Apply sudo to users if its enabled
+<% if (user.sudo) { %>
+RUN echo "<%= user.username %> ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/<%= user.username %> \
+  && chmod 0440 /etc/sudoers.d/<%= user.username %>
+
+<% } %>
+<% } %>
 
 ENV PATH="/usr/local/slurm/bin:/usr/local/slurm/sbin:$PATH"
 

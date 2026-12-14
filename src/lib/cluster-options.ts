@@ -56,5 +56,15 @@ export const clusterOptions = {
    },
    preserve: {
       default: false
+   },
+   users: {
+      sudo: {
+         default: false
+      },
+      username: {
+         default: 'dev',
+         max: 25,
+         pattern: /^[a-z0-9][a-z0-9]*$/v
+      }
    }
 };
