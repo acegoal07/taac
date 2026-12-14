@@ -27,6 +27,9 @@ export default class InfoIndex extends Command {
       // Get the cluster information
       const json = cluster.dumpInfo();
 
+      // Get cluster metadata
+      const metadata = await cluster.readMetadata();
+
       if (!json) {
          this.error('Could not retrieve cluster information');
       }
@@ -44,6 +47,9 @@ export default class InfoIndex extends Command {
          ['Accounting Database', database],
          ['Port', json.port],
          ['Path', path],
+         ['Created', metadata.createdAt.toLocaleString()],
+         ['Last Started', metadata.lastStarted ? metadata.lastStarted.toLocaleString() : 'Never'],
+         ['Times Launched', metadata.timesLaunched],
          ['Live', live]
       ];
 
@@ -57,6 +63,8 @@ export default class InfoIndex extends Command {
                   {
                      accountingDatabase: json.database,
                      commands: json.commands,
+                     createdAt: metadata.createdAt,
+                     lastStarted: metadata.lastStarted,
                      live: isLive,
                      module: json.module,
                      name: json.name,
@@ -64,7 +72,8 @@ export default class InfoIndex extends Command {
                      packages: json.packages,
                      partitions: json.partitions,
                      path,
-                     port: json.port
+                     port: json.port,
+                     timesLaunched: metadata.timesLaunched
                   },
                   null,
                   2
