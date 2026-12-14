@@ -50,10 +50,7 @@ export default class InfoIndex extends Command {
          ['Created', metadata.createdAt.toLocaleString()],
          ['Last Started', metadata.lastStarted ? metadata.lastStarted.toLocaleString() : 'Never'],
          ['Times Launched', metadata.timesLaunched],
-         [
-            'Users',
-            json.users.map((user) => `${user.username}${user.sudo ? '<sudo>' : ''}`).join(' | ')
-         ],
+         ['Users', json.users.map((user) => user.username).join(' | ')],
          ['Live', live]
       ];
 

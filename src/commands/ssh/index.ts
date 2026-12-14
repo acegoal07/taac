@@ -34,9 +34,13 @@ export default class SshIndex extends Command {
 
       // Make sure the user exists
       if (!connectionInfo) {
-         this.error(
-            ux.colorize('red', `No user with the username ${flags.user} exists on the cluster`)
-         );
+         if (flags.user) {
+            this.error(
+               ux.colorize('red', `No user with the username ${flags.user} exists on the cluster`)
+            );
+         } else {
+            this.error(ux.colorize('red', `No user could be found from the cluster`));
+         }
       }
 
       // Get SHH client
