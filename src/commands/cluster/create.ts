@@ -44,6 +44,7 @@ export default class ClusterCreate extends Command {
       }),
       nodes: nodesFlag({
          default: clusterOptions.nodes.count.default,
+         max: clusterOptions.nodes.count.max,
          min: clusterOptions.nodes.count.min
       }),
       packages: packagesFlag({

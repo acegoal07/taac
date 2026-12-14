@@ -17,6 +17,7 @@ export const nodeSchema = z.object({
       .number()
       .int()
       .min(clusterOptions.nodes.count.min)
+      .max(clusterOptions.nodes.count.max)
       .default(clusterOptions.nodes.count.default),
    cpus: z
       .number()

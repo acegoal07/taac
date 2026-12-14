@@ -20,6 +20,7 @@ export const clusterOptions = {
    nodes: {
       count: {
          default: 1,
+         max: 99,
          min: 1
       },
       cpus: {
