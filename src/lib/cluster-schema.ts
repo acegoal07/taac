@@ -48,7 +48,7 @@ export const partitionSchema = z.object({
    nodes: z.array(z.string().trim().min(1)).min(1)
 });
 
-export const clusterSchema = z.object({
+export const clusterDataSchema = z.object({
    commands: z.array(z.string().trim().min(1)).default([]),
    database: z.boolean().default(clusterOptions.database.default),
    module: z.enum(clusterOptions.module.options).default(clusterOptions.module.default),
@@ -68,4 +68,4 @@ export const clusterSchema = z.object({
       .default([{ sudo: true, username: clusterOptions.users.username.default }])
 });
 
-export type ClusterData = z.infer<typeof clusterSchema>;
+export type ClusterData = z.infer<typeof clusterDataSchema>;

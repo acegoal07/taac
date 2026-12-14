@@ -6,14 +6,14 @@ import { appendFile, chmod, cp, mkdir, readFile, rm, writeFile } from 'node:fs/p
 import path from 'node:path';
 import z from 'zod';
 
-import { type ClusterData } from './cluster-schema.js';
+import { type ClusterData, clusterDataSchema } from './cluster-schema.js';
 import { pathToCLIAssets, pathToCluster } from './paths.js';
 import { createKeyPair, createNodeName } from './util.js';
 
 const clusterMetadataSchema = z.object({
    createdAt: z.coerce.date(),
    lastStarted: z.coerce.date().nullable(),
-   timesLaunched: z.int()
+   timesLaunched: z.int().min(1)
 });
 
 type ClusterMetadata = z.infer<typeof clusterMetadataSchema>;
@@ -266,14 +266,21 @@ export default class Cluster {
     * @returns {ClusterData | undefined} The cluster options
     */
    readInfo(): ClusterData | undefined {
+      let file: string;
+
       try {
-         return (
-            (JSON.parse(readFileSync(path.join(this.path, 'cluster'), 'utf8')) as ClusterData) ??
-            undefined
-         );
+         file = readFileSync(path.join(this.path, 'cluster'), 'utf8');
       } catch {
          return undefined;
       }
+
+      const clusterData = clusterDataSchema.safeParse(JSON.parse(file));
+
+      if (!clusterData.success) {
+         return undefined;
+      }
+
+      return clusterData.data;
    }
 
    /**

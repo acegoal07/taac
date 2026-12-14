@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parse as parseYaml } from 'yaml';
 
-import { type ClusterData, clusterSchema } from './cluster-schema.js';
+import { type ClusterData, clusterDataSchema } from './cluster-schema.js';
 
 /**
  * Reads and validates the cluster schema
@@ -30,7 +30,7 @@ export async function readAndValidateCompose(filePath: string): Promise<ClusterD
       });
    }
 
-   const result = clusterSchema.safeParse(yaml);
+   const result = clusterDataSchema.safeParse(yaml);
 
    if (!result.success) {
       throw new Error(`Invalid compose file: ${filePath}`, {
