@@ -116,7 +116,9 @@ export default class ClusterCompose extends Command {
                      )
                );
             })
-            .catch((error: unknown) => {
+            .catch(async (error: unknown) => {
+               await cluster.stop();
+
                ux.action.stop(ux.colorize('red', 'Failed'));
 
                this.error(
