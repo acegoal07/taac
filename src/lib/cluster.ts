@@ -2,7 +2,7 @@ import { down, exec, type IDockerComposeResult, ps, stop, upAll } from 'docker-c
 import { Eta } from 'eta';
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { appendFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { appendFile, chmod, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import z from 'zod';
 
@@ -81,10 +81,10 @@ export default class Cluster {
          await mkdir(path.join(this.path, 'conf'), { recursive: true });
 
          // Generate cluster keys
-         createKeyPair(authorizedKeys, path.join(this.path, 'cluster_key'));
+         await createKeyPair(authorizedKeys, path.join(this.path, 'cluster_key'));
 
          // Generate login node keys
-         const loginKeyPair = createKeyPair(
+         const loginKeyPair = await createKeyPair(
             authorizedKeys,
             path.join(this.path, 'hostkeys', 'login_ssh_host_ed25519_key')
          );
@@ -97,7 +97,7 @@ export default class Cluster {
                   Array.from({ length: node.count }, async (_, j) => {
                      const nodeName = createNodeName(j + 1, node.prefix);
 
-                     const keyPair = createKeyPair(
+                     const keyPair = await createKeyPair(
                         authorizedKeys,
                         path.join(this.path, 'hostkeys', `${nodeName}_ssh_host_ed25519_key`)
                      );
@@ -112,7 +112,7 @@ export default class Cluster {
          );
 
          // Generate key for moving between clusters
-         createKeyPair(authorizedKeys, path.join(this.path, 'shared_cluster_key'));
+         await createKeyPair(authorizedKeys, path.join(this.path, 'shared_cluster_key'));
 
          // Setup eta
          const eta = new Eta({
@@ -159,6 +159,7 @@ export default class Cluster {
 
          // Generate munge key
          await writeFile(path.join(this.path, 'munge.key'), randomBytes(256));
+         await chmod(path.join(this.path, 'munge.key'), 0o600);
 
          // Create metadata file
          await this.writeMetadata({ createdAt: new Date(), lastStarted: null, timesLaunched: 0 });

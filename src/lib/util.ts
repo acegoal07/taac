@@ -1,5 +1,5 @@
 import Dockerode from 'dockerode';
-import { appendFileSync, chmodSync, writeFileSync } from 'node:fs';
+import { appendFile, chmod, writeFile } from 'node:fs/promises';
 import { utils } from 'ssh2';
 
 import { clusterOptions } from './cluster-options.js';
@@ -19,19 +19,19 @@ export function createNodeName(index: number, partition: string): string {
  * @param destination the destination of the keys (Shouldn't include file extensions as it'll be used for both public and private key)
  * @returns The generated keyPair
  */
-export function createKeyPair(
+export async function createKeyPair(
    authorizedKeysPath: string,
    destination: string
-): { private: string; public: string } {
+): Promise<{ private: string; public: string }> {
    const keyPair = utils.generateKeyPairSync('ed25519');
 
-   writeFileSync(`${destination}.pub`, keyPair.public);
-   chmodSync(`${destination}.pub`, 0o644);
+   await writeFile(`${destination}.pub`, keyPair.public);
+   await chmod(`${destination}.pub`, 0o644);
 
-   writeFileSync(destination, keyPair.private);
-   chmodSync(destination, 0o600);
+   await writeFile(destination, keyPair.private);
+   await chmod(destination, 0o600);
 
-   appendFileSync(authorizedKeysPath, `${keyPair.public} \n`);
+   await appendFile(authorizedKeysPath, `${keyPair.public} \n`);
 
    return keyPair;
 }
