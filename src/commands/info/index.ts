@@ -50,6 +50,10 @@ export default class InfoIndex extends Command {
          ['Created', metadata.createdAt.toLocaleString()],
          ['Last Started', metadata.lastStarted ? metadata.lastStarted.toLocaleString() : 'Never'],
          ['Times Launched', metadata.timesLaunched],
+         [
+            'Users',
+            json.users.map((user) => `${user.username}${user.sudo ? '<sudo>' : ''}`).join(' | ')
+         ],
          ['Live', live]
       ];
 
@@ -73,7 +77,8 @@ export default class InfoIndex extends Command {
                      partitions: json.partitions,
                      path,
                      port: json.port,
-                     timesLaunched: metadata.timesLaunched
+                     timesLaunched: metadata.timesLaunched,
+                     users: json.users
                   },
                   null,
                   2
@@ -197,6 +202,23 @@ export default class InfoIndex extends Command {
                ])
             );
             this.log(`\n${ux.colorize('cyan', 'Partitions\n')}${partitions.toString()}`);
+
+            // Users
+            const users = new Table({
+               head: [ux.colorize('cyan', 'Username'), ux.colorize('cyan', 'Sudo')],
+               style: {
+                  border: ['grey'],
+                  head: ['cyan']
+               }
+            });
+
+            users.push(
+               ...json.users.map((user) => [
+                  user.username,
+                  user.sudo ? ux.colorize('green', 'Yes') : ux.colorize('red', 'No')
+               ])
+            );
+            this.log(`\n${ux.colorize('cyan', 'Users\n')}${users.toString()}`);
 
             return this.exit(0);
          }
