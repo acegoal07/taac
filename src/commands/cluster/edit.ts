@@ -12,8 +12,8 @@ import {
    portFlag
 } from '../../flags/index.js';
 import { checkCluster, checkDocker } from '../../lib/checkers.js';
+import { type ClusterData } from '../../lib/cluster-data-schemas.js';
 import { clusterOptions } from '../../lib/cluster-options.js';
-import { type ClusterData } from '../../lib/cluster-schema.js';
 import Cluster from '../../lib/cluster.js';
 
 export default class ClusterEdit extends Command {

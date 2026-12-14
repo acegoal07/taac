@@ -4,19 +4,11 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { appendFile, chmod, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import z from 'zod';
 
-import { type ClusterData, clusterDataSchema } from './cluster-schema.js';
+import { type ClusterData, clusterDataSchema } from './cluster-data-schemas.js';
+import { type ClusterMetadata, clusterMetadataSchema } from './cluster-metadata-schemas.js';
 import { pathToCLIAssets, pathToCluster } from './paths.js';
 import { createKeyPair, createNodeName } from './util.js';
-
-const clusterMetadataSchema = z.object({
-   createdAt: z.coerce.date(),
-   lastStarted: z.coerce.date().nullable(),
-   timesLaunched: z.int().min(1)
-});
-
-type ClusterMetadata = z.infer<typeof clusterMetadataSchema>;
 
 /**
  * An instance of a cluster used for management and control
@@ -43,12 +35,12 @@ export default class Cluster {
    async connectionInfo(username?: string): Promise<
       | undefined
       | {
-           host: string;
-           port: number;
-           privateKey: string;
-           privateKeyPath: string;
-           username: string;
-        }
+         host: string;
+         port: number;
+         privateKey: string;
+         privateKeyPath: string;
+         username: string;
+      }
    > {
       username ??= this.options!.users.find((value) => value.sudo)!.username;
 
@@ -288,9 +280,21 @@ export default class Cluster {
     * @returns A promise resolving to the metadata
     */
    async readMetadata(): Promise<ClusterMetadata> {
-      const file = await readFile(path.join(this.path, 'metadata.json'), 'utf8');
+      let file: string;
 
-      return clusterMetadataSchema.parse(JSON.parse(file));
+      try {
+         file = await readFile(path.join(this.path, 'metadata.json'), 'utf8');
+      } catch {
+         return clusterMetadataSchema.parse({});
+      }
+
+      const clusterMetadata = clusterMetadataSchema.safeParse(JSON.parse(file));
+
+      if (!clusterMetadata.success) {
+         return clusterMetadataSchema.parse({});
+      }
+
+      return clusterMetadata.data;
    }
 
    /**

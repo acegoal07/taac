@@ -14,18 +14,12 @@ export const userSchema = z.object({
 
 export const nodeSchema = z.object({
    count: z
-      .number()
       .int()
       .min(clusterOptions.nodes.count.min)
       .max(clusterOptions.nodes.count.max)
       .default(clusterOptions.nodes.count.default),
-   cpus: z
-      .number()
-      .int()
-      .min(clusterOptions.nodes.cpus.min)
-      .default(clusterOptions.nodes.cpus.default),
+   cpus: z.int().min(clusterOptions.nodes.cpus.min).default(clusterOptions.nodes.cpus.default),
    memory: z
-      .number()
       .int()
       .min(clusterOptions.nodes.memory.min)
       .default(clusterOptions.nodes.memory.default),
@@ -57,7 +51,6 @@ export const clusterDataSchema = z.object({
    packages: z.array(z.string().trim().min(1)).default(clusterOptions.packages.default),
    partitions: partitionSchema.array().min(1),
    port: z
-      .number()
       .int()
       .min(clusterOptions.port.min)
       .max(clusterOptions.port.max)

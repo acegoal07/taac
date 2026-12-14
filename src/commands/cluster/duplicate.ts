@@ -1,7 +1,7 @@
 import { Command, ux } from '@oclif/core';
 
 import { nameArg } from '../../args/index.js';
-import { type ClusterData } from '../../lib/cluster-schema.js';
+import { type ClusterData } from '../../lib/cluster-data-schemas.js';
 import Cluster from '../../lib/cluster.js';
 
 export default class ClusterDuplicate extends Command {

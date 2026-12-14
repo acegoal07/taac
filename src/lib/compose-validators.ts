@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parse as parseYaml } from 'yaml';
 
-import { type ClusterData, clusterDataSchema } from './cluster-schema.js';
+import { type ClusterData, clusterDataSchema } from './cluster-data-schemas.js';
 
 /**
  * Reads and validates the cluster schema
