@@ -35,12 +35,12 @@ export default class Cluster {
    async connectionInfo(username?: string): Promise<
       | undefined
       | {
-         host: string;
-         port: number;
-         privateKey: string;
-         privateKeyPath: string;
-         username: string;
-      }
+           host: string;
+           port: number;
+           privateKey: string;
+           privateKeyPath: string;
+           username: string;
+        }
    > {
       username ??= this.options!.users.find((value) => value.sudo)!.username;
 

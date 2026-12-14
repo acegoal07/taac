@@ -4,11 +4,17 @@
  * @returns The parsed error
  */
 export function handleClusterError(error: unknown): string {
-   return error instanceof Error
-      ? error.message
-      : typeof error === 'string'
-        ? error
-        : typeof error === 'object' && error && 'err' in error
-          ? (error.err as string)
-          : JSON.stringify(error, null, 2);
+   if (error instanceof Error) {
+      return error.message;
+   }
+
+   if (typeof error === 'string') {
+      return error;
+   }
+
+   if (typeof error === 'object' && error && 'err' in error) {
+      return error.err as string;
+   }
+
+   return JSON.stringify(error, null, 2) ?? String(error);
 }
