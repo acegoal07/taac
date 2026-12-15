@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parse as parseYaml } from 'yaml';
 
-import { type ClusterData, clusterSchema } from './cluster-schema.js';
+import { type ClusterData, clusterDataSchema } from './cluster-data-schemas.js';
 
 /**
  * Reads and validates the cluster schema
@@ -30,7 +30,7 @@ export async function readAndValidateCompose(filePath: string): Promise<ClusterD
       });
    }
 
-   const result = clusterSchema.safeParse(yaml);
+   const result = clusterDataSchema.safeParse(yaml);
 
    if (!result.success) {
       throw new Error(`Invalid compose file: ${filePath}`, {
@@ -113,6 +113,24 @@ export function validateClusterData(data: ClusterData): {
       reasons.push(
          `There are partitions that have invalid node names as their nodes: ${[...invalidPartitionNodes].join(', ')}`
       );
+   }
+
+   // Check users
+   const userNames = new Set<string>();
+   const duplicateUserNames = new Set<string>();
+
+   // Gather user information
+   for (const user of data.users) {
+      if (userNames.has(user.username)) {
+         duplicateUserNames.add(user.username);
+      }
+
+      userNames.add(user.username);
+   }
+
+   // Check if there are any duplicate users
+   if (duplicateUserNames.size > 0) {
+      reasons.push(`There are duplicate users: ${[...duplicateUserNames].join(', ')}`);
    }
 
    // If there are any reasons return that its not valid and its reason

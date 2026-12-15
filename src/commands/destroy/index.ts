@@ -8,9 +8,7 @@ import Cluster from '../../lib/cluster.js';
 
 export default class DestroyIndex extends Command {
    static override readonly args = { name: nameArg() };
-
    static override readonly description = 'Destroys a specific taac cluster';
-
    static override readonly flags = {
       preserve: preserveFlag({ default: clusterOptions.preserve.default })
    };

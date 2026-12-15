@@ -1,17 +1,20 @@
-import { Command } from '@oclif/core';
+import { Command, ux } from '@oclif/core';
 import { Client } from 'ssh2';
 
 import { nameArg } from '../../args/index.js';
+import { userFlag } from '../../flags/index.js';
 import { checkCluster, checkDocker } from '../../lib/checkers.js';
 import Cluster from '../../lib/cluster.js';
 
 export default class SshIndex extends Command {
    static override readonly args = { name: nameArg() };
-
    static override readonly description = 'SSH into a running taac clusters';
+   static override readonly flags = {
+      user: userFlag()
+   };
 
    public async run(): Promise<void> {
-      const { args } = await this.parse(SshIndex);
+      const { args, flags } = await this.parse(SshIndex);
 
       this.log();
 
@@ -26,9 +29,22 @@ export default class SshIndex extends Command {
 
       this.log();
 
+      // Get connection info
+      const connectionInfo = await cluster.connectionInfo(flags.user);
+
+      // Make sure the user exists
+      if (!connectionInfo) {
+         if (flags.user) {
+            this.error(
+               ux.colorize('red', `No user with the username ${flags.user} exists on the cluster`)
+            );
+         } else {
+            this.error(ux.colorize('red', `No user could be found from the cluster`));
+         }
+      }
+
       // Get SHH client
       const conn = new Client();
-      const connectionInfo = await cluster.connectionInfo();
 
       // Handle SSH client
       await new Promise<void>((resolve, reject) => {

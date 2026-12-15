@@ -1,9 +1,9 @@
-import { Command } from '@oclif/core';
+import { Command, ux } from '@oclif/core';
 import net from 'node:net';
 import { Client } from 'ssh2';
 
 import { nameArg, portArg } from '../../args/index.js';
-import { portFlag } from '../../flags/index.js';
+import { portFlag, userFlag } from '../../flags/index.js';
 import { checkCluster, checkDocker } from '../../lib/checkers.js';
 import Cluster from '../../lib/cluster.js';
 
@@ -18,13 +18,13 @@ export default class SshForward extends Command {
    };
 
    static override readonly description = 'Port forward out of the cluster to the current device';
-
    static override readonly flags = {
       port: portFlag({
          description: 'The destination port for the forwarding',
          max: 65_535,
          min: 1
-      })
+      }),
+      user: userFlag()
    };
 
    public async run(): Promise<void> {
@@ -43,9 +43,22 @@ export default class SshForward extends Command {
 
       this.log();
 
+      // Get connection information
+      const connectionInfo = await cluster.connectionInfo(flags.user);
+
+      // Make sure the user exists
+      if (!connectionInfo) {
+         if (flags.user) {
+            this.error(
+               ux.colorize('red', `No user with the username ${flags.user} exists on the cluster`)
+            );
+         } else {
+            this.error(ux.colorize('red', `No user could be found from the cluster`));
+         }
+      }
+
       // Get SHH client
       const conn = new Client();
-      const connectionInfo = await cluster.connectionInfo();
 
       // Handle port forwarding
       await new Promise<void>((resolve, reject) => {

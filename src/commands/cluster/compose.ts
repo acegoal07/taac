@@ -9,7 +9,6 @@ import { handleClusterError } from '../../lib/errors.js';
 export default class ClusterCompose extends Command {
    static override readonly args = { file: fileArg() };
    static override readonly description = 'Creates a cluster using the compose file provided';
-
    static override readonly flags = {
       autostart: autostartFlag({ default: false }),
       dryrun: dryRunFlag({ default: false })
@@ -117,7 +116,9 @@ export default class ClusterCompose extends Command {
                      )
                );
             })
-            .catch((error: unknown) => {
+            .catch(async (error: unknown) => {
+               await cluster.stop();
+
                ux.action.stop(ux.colorize('red', 'Failed'));
 
                this.error(

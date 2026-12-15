@@ -2,10 +2,11 @@ import { down, exec, type IDockerComposeResult, ps, stop, upAll } from 'docker-c
 import { Eta } from 'eta';
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { appendFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { appendFile, chmod, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { type ClusterData } from './cluster-schema.js';
+import { type ClusterData, clusterDataSchema } from './cluster-data-schemas.js';
+import { type ClusterMetadata, clusterMetadataSchema } from './cluster-metadata-schemas.js';
 import { pathToCLIAssets, pathToCluster } from './paths.js';
 import { createKeyPair, createNodeName } from './util.js';
 
@@ -31,19 +32,28 @@ export default class Cluster {
     * Creates the SSH connection information for the cluster
     * @returns The SSH connection information
     */
-   async connectionInfo(): Promise<{
-      host: string;
-      port: number;
-      privateKey: string;
-      privateKeyPath: string;
-      username: string;
-   }> {
+   async connectionInfo(username?: string): Promise<
+      | undefined
+      | {
+           host: string;
+           port: number;
+           privateKey: string;
+           privateKeyPath: string;
+           username: string;
+        }
+   > {
+      username ??= this.options?.users.find((value) => value.sudo)?.username;
+
+      if (!username || !this.hasUser(username)) {
+         return undefined;
+      }
+
       return {
          host: 'localhost',
          port: this.options?.port ?? 2200,
          privateKey: await readFile(path.join(this.path, 'cluster_key'), 'utf8'),
          privateKeyPath: path.join(this.path, 'cluster_key'),
-         username: 'dev'
+         username
       };
    }
 
@@ -54,7 +64,7 @@ export default class Cluster {
     */
    async create(options: ClusterData): Promise<boolean> {
       try {
-         // Reused variables
+         // Path to authorised keys file
          const authorizedKeys = path.join(this.path, 'authorized_keys');
 
          // Make required directories
@@ -62,11 +72,11 @@ export default class Cluster {
          await mkdir(path.join(this.path, 'hostkeys'), { recursive: true });
          await mkdir(path.join(this.path, 'conf'), { recursive: true });
 
-         //  Generate cluster keys
-         createKeyPair(authorizedKeys, path.join(this.path, 'cluster_key'));
+         // Generate cluster keys
+         await createKeyPair(authorizedKeys, path.join(this.path, 'cluster_key'));
 
          // Generate login node keys
-         const loginKeyPair = createKeyPair(
+         const loginKeyPair = await createKeyPair(
             authorizedKeys,
             path.join(this.path, 'hostkeys', 'login_ssh_host_ed25519_key')
          );
@@ -79,7 +89,7 @@ export default class Cluster {
                   Array.from({ length: node.count }, async (_, j) => {
                      const nodeName = createNodeName(j + 1, node.prefix);
 
-                     const keyPair = createKeyPair(
+                     const keyPair = await createKeyPair(
                         authorizedKeys,
                         path.join(this.path, 'hostkeys', `${nodeName}_ssh_host_ed25519_key`)
                      );
@@ -94,7 +104,7 @@ export default class Cluster {
          );
 
          // Generate key for moving between clusters
-         createKeyPair(authorizedKeys, path.join(this.path, 'shared_cluster_key'));
+         await createKeyPair(authorizedKeys, path.join(this.path, 'shared_cluster_key'));
 
          // Setup eta
          const eta = new Eta({
@@ -141,6 +151,10 @@ export default class Cluster {
 
          // Generate munge key
          await writeFile(path.join(this.path, 'munge.key'), randomBytes(256));
+         await chmod(path.join(this.path, 'munge.key'), 0o600);
+
+         // Create metadata file
+         await this.writeMetadata({ createdAt: new Date(), lastStarted: null, timesLaunched: 0 });
 
          // Set the class information
          this.options = options;
@@ -205,25 +219,29 @@ export default class Cluster {
 
    /**
     * Checks whether the clusters exists or not
-    * @returns {boolean} Whether ot not the clusters exists
+    * @returns {boolean} Whether or not the clusters exists
     */
    exists(): boolean {
       return this.options !== undefined;
    }
 
    /**
-    * Checks whether or not all the containers in a cluster is running
+    * Checks whether or not the cluster has a user with the given username
+    * @param username The username to check for
+    * @returns Whether or not a user with that username exists
+    */
+   hasUser(username: string): boolean {
+      return this.options?.users.some((value) => value.username === username) ?? false;
+   }
+
+   /**
+    * Checks whether one container is running or not
     * @returns Whether or not the cluster is running
     */
    async isUp(): Promise<boolean> {
       try {
-         const clusterInformation = await ps({ commandOptions: ['--all'], cwd: this.path });
-
-         return (
-            clusterInformation.data.services.length > 0 &&
-            clusterInformation.data.services.every((service) =>
-               service.state.toLowerCase().startsWith('up')
-            )
+         return (await ps({ commandOptions: ['--all'], cwd: this.path })).data.services.some(
+            (service) => service.state.toLowerCase().startsWith('up')
          );
       } catch {
          return false;
@@ -235,14 +253,38 @@ export default class Cluster {
     * @returns {ClusterData | undefined} The cluster options
     */
    readInfo(): ClusterData | undefined {
+      // Read the file, a corrupt file is treated the same as a missing one
       try {
-         return (
-            (JSON.parse(readFileSync(path.join(this.path, 'cluster'), 'utf8')) as ClusterData) ??
-            undefined
-         );
+         const file = readFileSync(path.join(this.path, 'cluster'), 'utf8');
+         const clusterData = clusterDataSchema.safeParse(JSON.parse(file));
+
+         if (clusterData.success) {
+            return clusterData.data;
+         }
       } catch {
          return undefined;
       }
+
+      return undefined;
+   }
+
+   /**
+    * Reads the metadata file
+    * @returns A promise resolving to the metadata
+    */
+   async readMetadata(): Promise<ClusterMetadata> {
+      try {
+         const file = await readFile(path.join(this.path, 'metadata.json'), 'utf8');
+         const clusterMetadata = clusterMetadataSchema.safeParse(JSON.parse(file));
+
+         if (clusterMetadata.success) {
+            return clusterMetadata.data;
+         }
+      } catch {
+         return clusterMetadataSchema.parse({});
+      }
+
+      return clusterMetadataSchema.parse({});
    }
 
    /**
@@ -250,7 +292,14 @@ export default class Cluster {
     * @returns The async start
     */
    async start(): Promise<IDockerComposeResult> {
-      return upAll({ cwd: this.path });
+      const result = await upAll({ cwd: this.path });
+
+      const data = await this.readMetadata();
+      data.lastStarted = new Date();
+      data.timesLaunched = (data.timesLaunched ?? 0) + 1;
+      await this.writeMetadata(data);
+
+      return result;
    }
 
    /**
@@ -259,5 +308,13 @@ export default class Cluster {
     */
    async stop(): Promise<IDockerComposeResult> {
       return stop({ cwd: this.path });
+   }
+
+   /**
+    * Writes the metadata file
+    * @param data The cluster metadata
+    */
+   async writeMetadata(data: ClusterMetadata) {
+      await writeFile(path.join(this.path, 'metadata.json'), JSON.stringify(data, null, 2), 'utf8');
    }
 }

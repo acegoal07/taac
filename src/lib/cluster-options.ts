@@ -20,6 +20,7 @@ export const clusterOptions = {
    nodes: {
       count: {
          default: 1,
+         max: 99,
          min: 1
       },
       cpus: {
@@ -56,5 +57,15 @@ export const clusterOptions = {
    },
    preserve: {
       default: false
+   },
+   users: {
+      sudo: {
+         default: false
+      },
+      username: {
+         default: 'dev',
+         max: 25,
+         pattern: /^[a-z0-9][a-z0-9]*$/v
+      }
    }
 };

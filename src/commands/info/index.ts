@@ -8,9 +8,7 @@ import Cluster from '../../lib/cluster.js';
 
 export default class InfoIndex extends Command {
    static override readonly args = { name: nameArg() };
-
    static override readonly description = "Get's info about a taac cluster";
-
    static override readonly flags = {
       format: formatFlag({ default: 'table', options: ['table', 'json', 'list'] })
    };
@@ -29,6 +27,9 @@ export default class InfoIndex extends Command {
       // Get the cluster information
       const json = cluster.dumpInfo();
 
+      // Get cluster metadata
+      const metadata = await cluster.readMetadata();
+
       if (!json) {
          this.error('Could not retrieve cluster information');
       }
@@ -46,6 +47,10 @@ export default class InfoIndex extends Command {
          ['Accounting Database', database],
          ['Port', json.port],
          ['Path', path],
+         ['Created', metadata.createdAt.toLocaleString()],
+         ['Last Started', metadata.lastStarted ? metadata.lastStarted.toLocaleString() : 'Never'],
+         ['Times Launched', metadata.timesLaunched],
+         ['Users', json.users.map((user) => user.username).join(' | ')],
          ['Live', live]
       ];
 
@@ -59,6 +64,8 @@ export default class InfoIndex extends Command {
                   {
                      accountingDatabase: json.database,
                      commands: json.commands,
+                     createdAt: metadata.createdAt,
+                     lastStarted: metadata.lastStarted,
                      live: isLive,
                      module: json.module,
                      name: json.name,
@@ -66,7 +73,9 @@ export default class InfoIndex extends Command {
                      packages: json.packages,
                      partitions: json.partitions,
                      path,
-                     port: json.port
+                     port: json.port,
+                     timesLaunched: metadata.timesLaunched,
+                     users: json.users
                   },
                   null,
                   2
@@ -79,7 +88,7 @@ export default class InfoIndex extends Command {
          // Concise list output
          case 'list': {
             for (const [key, value] of info) {
-               this.log(`${ux.colorize('cyan', `${key}:`)} ${value}`);
+               this.log(`${ux.colorize('cyan', key + ':')} ${value}`);
             }
 
             this.log(`${ux.colorize('cyan', 'Commands:')} ${json.commands.join(', ') || 'None'}`);
@@ -190,6 +199,23 @@ export default class InfoIndex extends Command {
                ])
             );
             this.log(`\n${ux.colorize('cyan', 'Partitions\n')}${partitions.toString()}`);
+
+            // Users
+            const users = new Table({
+               head: [ux.colorize('cyan', 'Username'), ux.colorize('cyan', 'Sudo')],
+               style: {
+                  border: ['grey'],
+                  head: ['cyan']
+               }
+            });
+
+            users.push(
+               ...json.users.map((user) => [
+                  user.username,
+                  user.sudo ? ux.colorize('green', 'Yes') : ux.colorize('red', 'No')
+               ])
+            );
+            this.log(`\n${ux.colorize('cyan', 'Users\n')}${users.toString()}`);
 
             return this.exit(0);
          }

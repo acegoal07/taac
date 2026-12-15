@@ -46,49 +46,6 @@ taac is a CLI tool that allows users to create test clusters using docker. It of
 npm i -g @acegoal07/taac
 ```
 
-## Available commands:
-
-- `taac help`: Display help information
-- `taac cluster:create`: Create a new cluster
-   - `--autostart`: Automatically start the cluster after creation
-   - `--name=<cluster_name>`: Specify the name of the cluster
-   - `--nodes=<number_of_nodes>`: Specify the number of nodes in the cluster
-   - `--cpus=<cpu_limit>`: Specify the CPU limit for each node
-   - `--memory=<memory_limit>`: Specify the memory limit for each node
-   - `--port=<port_number>`: Specify the port number for the cluster
-   - `--database`: whether to include a database in the cluster
-   - `--module=<module_name>`: which module manager to use (default is `Lmod`) available options are `lmod` and `em`
-   - `--packages=<packages_name>`: Specify any extra packages to be installed in the cluster (comma-separated list)
-   - `--commands=<command>`: Specify any extra commands to be executed in the cluster (comma-separated list) (run before packages installation)
-- `taac cluster:duplicate <target_cluster_name> <new_cluster_name>`: Duplicate an existing cluster with a new name
-- `taac cluster:edit <cluster_name>`: Edit the configuration of a specific cluster
-   - `--port=<port_number>`: Specify the port number for the cluster
-   - `--database`: whether to include a database in the cluster
-   - `--module=<module_name>`: which module manager to use (default is `Lmod`) available options are `lmod` and `em`
-   - `--packages=<packages_name>`: Specify any extra packages to be installed in the cluster (comma-separated list)(Environment Modules)
-   - `--commands=<command>`: Specify any extra commands to be executed in the cluster (comma-separated list) (run before packages installation)
-- `taac cluster:exec <cluster_name> <command>`: Execute a command in a specific cluster
-- `taac cluster:export <cluster_name>`: Export the compose file of a specific cluster to the current directory
-   - `--format=<format>`: Takes in either a `yaml` or `json` option on how to format the data
-- `taac cluster:restart <cluster_name>`: Restart a specific cluster
-- `taac cluster:start <cluster_name>`: Start a specific cluster
-- `taac cluster:stop <cluster_name>`: Stop a specific cluster
-- `taac cluster:compose <path_to_compose>`: Create a cluster using a compose file
-   - `--autostart`: Automatically start the cluster after creation
-   - `--dryrun`: Checks whether the compose file is valid
-- `taac destroy:all`: Destroy all clusters
-   - `--preserve`: Preserve the clusters file so it can be used to recreate the clusters later§
-- `taac destroy <cluster_name>`: Destroy a specific cluster
-   - `--preserve`: Preserve the clusters file so it can be used to recreate the clusters later
-- `taac ssh <cluster_name>`: SSH into a specific cluster
-- `taac ssh:forward <cluster_name> <remote_port>`: Forward a local port to a remote port in a specific cluster
-- `taac ssh:info <cluster_name>`: Get SSH connection information for a specific cluster
-- `taac info <cluster_name>`: Get information about a specific cluster
-   - `--format=<format>`: Takes in either a `table`, `list`, or `json` option on how to format the data
-- `taac info:all`: List all available clusters
-   - `--state=<state>`: Filter clusters by state (up or down) by default it will show all clusters
-   - `--format=<format>`: Takes in either a `table`, `list`, or `json` option on how to format the data
-
 ## Cluster Compose:
 
 For more complex cluster specifications, use `cluster:compose`. This takes in a YAML file, and creates a cluster from it.
@@ -108,9 +65,411 @@ partitions:
      default: false
      nodes:
         - node01
+users:
+   - username: dev
+     sudo: true
+   - username: user
+     sudo: false
 database: false
 commands: []
 packages: []
 module: lmod
 port: 2200
 ```
+
+## Usage:
+
+<!-- usage -->
+```sh-session
+$ npm install -g @acegoal07/taac
+$ taac COMMAND
+running command...
+$ taac (--version)
+@acegoal07/taac/1.1.7 linux-x64 node-v24.22.3
+$ taac --help [COMMAND]
+USAGE
+  $ taac COMMAND
+...
+```
+<!-- usagestop -->
+
+## Commands:
+
+<!-- commands -->
+* [`taac autocomplete [SHELL]`](#taac-autocomplete-shell)
+* [`taac cluster:compose FILE`](#taac-clustercompose-file)
+* [`taac cluster:create`](#taac-clustercreate)
+* [`taac cluster:duplicate TARGET DESTINATION`](#taac-clusterduplicate-target-destination)
+* [`taac cluster:edit NAME`](#taac-clusteredit-name)
+* [`taac cluster:exec NAME COMMAND`](#taac-clusterexec-name-command)
+* [`taac cluster:export NAME`](#taac-clusterexport-name)
+* [`taac cluster:recreate NAME`](#taac-clusterrecreate-name)
+* [`taac cluster:restart NAME`](#taac-clusterrestart-name)
+* [`taac cluster:start NAME`](#taac-clusterstart-name)
+* [`taac cluster:stop NAME`](#taac-clusterstop-name)
+* [`taac destroy NAME`](#taac-destroy-name)
+* [`taac destroy:all`](#taac-destroyall)
+* [`taac help [COMMAND]`](#taac-help-command)
+* [`taac info NAME`](#taac-info-name)
+* [`taac info:all`](#taac-infoall)
+* [`taac ssh NAME`](#taac-ssh-name)
+* [`taac ssh:forward NAME PORT`](#taac-sshforward-name-port)
+* [`taac ssh:info NAME`](#taac-sshinfo-name)
+
+## `taac autocomplete [SHELL]`
+
+Display autocomplete installation instructions.
+
+```
+USAGE
+  $ taac autocomplete [SHELL] [-r]
+
+ARGUMENTS
+  [SHELL]  (zsh|bash|powershell) Shell type
+
+FLAGS
+  -r, --refresh-cache  Refresh cache (ignores displaying instructions)
+
+DESCRIPTION
+  Display autocomplete installation instructions.
+
+EXAMPLES
+  $ taac autocomplete
+
+  $ taac autocomplete bash
+
+  $ taac autocomplete zsh
+
+  $ taac autocomplete powershell
+
+  $ taac autocomplete --refresh-cache
+```
+
+## `taac cluster:compose FILE`
+
+Creates a cluster using the compose file provided
+
+```
+USAGE
+  $ taac cluster:compose FILE [-a] [-D]
+
+ARGUMENTS
+  FILE  The file path
+
+FLAGS
+  -D, --dryrun     If the command should be run as a dry run
+  -a, --autostart  whether to autostart the cluster
+
+DESCRIPTION
+  Creates a cluster using the compose file provided
+```
+
+## `taac cluster:create`
+
+Creates a clusters using the flags provided
+
+```
+USAGE
+  $ taac cluster:create [-a] [-f <value>...] [-c <value>] [-d] [-m <value>] [-l em|lmod] [-n <value>] [-k <value>]
+    [-e <value>...] [-p <value>]
+
+FLAGS
+  -a, --autostart            whether to autostart the cluster
+  -c, --cpus=<value>         [default: 1] How many CPUs to give each node
+  -d, --[no-]database        Whether or not a database should be setup for the cluster
+  -e, --packages=<value>...  [default: ] A command separated list of packages to install when setting up the cluster
+  -f, --commands=<value>...  [default: ] Additional commands to run during the creation of the cluster
+  -k, --nodes=<value>        [default: 1] How many nodes to give to the cluster
+  -l, --module=<option>      [default: lmod] The module loader type to use in the cluster
+                             <options: em|lmod>
+  -m, --memory=<value>       [default: 1024] How much memory will be given to each node
+  -n, --name=<value>         [default: taac] The name of the cluster
+  -p, --port=<value>         [default: 2200] Which port to use for the SSH
+
+DESCRIPTION
+  Creates a clusters using the flags provided
+```
+
+## `taac cluster:duplicate TARGET DESTINATION`
+
+Duplicates a cluster you've already made
+
+```
+USAGE
+  $ taac cluster:duplicate TARGET DESTINATION
+
+ARGUMENTS
+  TARGET       The name of the cluster to duplicate
+  DESTINATION  The name of the duplicate cluster
+
+DESCRIPTION
+  Duplicates a cluster you've already made
+```
+
+## `taac cluster:edit NAME`
+
+Edits a taac cluster
+
+```
+USAGE
+  $ taac cluster:edit NAME [-f <value>...] [-d] [-l em|lmod] [-e <value>...] [-p <value>]
+
+ARGUMENTS
+  NAME  The name of the cluster
+
+FLAGS
+  -d, --[no-]database        Whether or not a database should be setup for the cluster
+  -e, --packages=<value>...  A command separated list of packages to install when setting up the cluster
+  -f, --commands=<value>...  Additional commands to run during the creation of the cluster
+  -l, --module=<option>      The module loader type to use in the cluster
+                             <options: em|lmod>
+  -p, --port=<value>         Which port to use for the SSH
+
+DESCRIPTION
+  Edits a taac cluster
+```
+
+## `taac cluster:exec NAME COMMAND`
+
+Execute a command on the clusters login node
+
+```
+USAGE
+  $ taac cluster:exec NAME COMMAND
+
+ARGUMENTS
+  NAME     The name of the cluster
+  COMMAND  The command to execute
+
+DESCRIPTION
+  Execute a command on the clusters login node
+```
+
+## `taac cluster:export NAME`
+
+Exports the cluster information file to the current working directory
+
+```
+USAGE
+  $ taac cluster:export NAME [-f] [-F yaml|json] [-o <value>]
+
+ARGUMENTS
+  NAME  The name of the cluster
+
+FLAGS
+  -F, --format=<option>     [default: json] How the data should be formatted
+                            <options: yaml|json>
+  -f, --force               If the command should be forced
+  -o, --outputFile=<value>  The output file
+
+DESCRIPTION
+  Exports the cluster information file to the current working directory
+```
+
+## `taac cluster:recreate NAME`
+
+Completely recreates the files for the cluster
+
+```
+USAGE
+  $ taac cluster:recreate NAME [-a]
+
+ARGUMENTS
+  NAME  The name of the cluster
+
+FLAGS
+  -a, --autostart  whether to autostart the cluster
+
+DESCRIPTION
+  Completely recreates the files for the cluster
+```
+
+## `taac cluster:restart NAME`
+
+Restarts a running taac cluster
+
+```
+USAGE
+  $ taac cluster:restart NAME
+
+ARGUMENTS
+  NAME  The name of the cluster
+
+DESCRIPTION
+  Restarts a running taac cluster
+```
+
+## `taac cluster:start NAME`
+
+Starts a stopped taac cluster
+
+```
+USAGE
+  $ taac cluster:start NAME
+
+ARGUMENTS
+  NAME  The name of the cluster
+
+DESCRIPTION
+  Starts a stopped taac cluster
+```
+
+## `taac cluster:stop NAME`
+
+Stops a running taac cluster
+
+```
+USAGE
+  $ taac cluster:stop NAME
+
+ARGUMENTS
+  NAME  The name of the cluster
+
+DESCRIPTION
+  Stops a running taac cluster
+```
+
+## `taac destroy NAME`
+
+Destroys a specific taac cluster
+
+```
+USAGE
+  $ taac destroy NAME [-x]
+
+ARGUMENTS
+  NAME  The name of the cluster
+
+FLAGS
+  -x, --preserve  Preserve cluster files so it can be booted again
+
+DESCRIPTION
+  Destroys a specific taac cluster
+```
+
+## `taac destroy:all`
+
+Destroys all the docker clusters that have been created using the tool
+
+```
+USAGE
+  $ taac destroy:all [-x]
+
+FLAGS
+  -x, --preserve  Preserve cluster files so it can be booted again
+
+DESCRIPTION
+  Destroys all the docker clusters that have been created using the tool
+```
+
+## `taac help [COMMAND]`
+
+Display help for taac.
+
+```
+USAGE
+  $ taac help [COMMAND...] [-n]
+
+ARGUMENTS
+  [COMMAND...]  Command to show help for.
+
+FLAGS
+  -n, --nested-commands  Include all nested commands in the output.
+
+DESCRIPTION
+  Display help for taac.
+```
+
+## `taac info NAME`
+
+Get's info about a taac cluster
+
+```
+USAGE
+  $ taac info NAME [-F table|json|list]
+
+ARGUMENTS
+  NAME  The name of the cluster
+
+FLAGS
+  -F, --format=<option>  [default: table] How the data should be formatted
+                         <options: table|json|list>
+
+DESCRIPTION
+  Get's info about a taac cluster
+```
+
+## `taac info:all`
+
+Lists all taac clusters that have been created
+
+```
+USAGE
+  $ taac info:all [-F table|list|json] [-s up|down]
+
+FLAGS
+  -F, --format=<option>  [default: table] How the data should be formatted
+                         <options: table|list|json>
+  -s, --state=<option>   The state of the cluster
+                         <options: up|down>
+
+DESCRIPTION
+  Lists all taac clusters that have been created
+```
+
+## `taac ssh NAME`
+
+SSH into a running taac clusters
+
+```
+USAGE
+  $ taac ssh NAME [-u <value>]
+
+ARGUMENTS
+  NAME  The name of the cluster
+
+FLAGS
+  -u, --user=<value>  The username of the user to use
+
+DESCRIPTION
+  SSH into a running taac clusters
+```
+
+## `taac ssh:forward NAME PORT`
+
+Port forward out of the cluster to the current device
+
+```
+USAGE
+  $ taac ssh:forward NAME PORT [-p <value>] [-u <value>]
+
+ARGUMENTS
+  NAME  The name of the cluster
+  PORT  The port number forwarded from the cluster
+
+FLAGS
+  -p, --port=<value>  The destination port for the forwarding
+  -u, --user=<value>  The username of the user to use
+
+DESCRIPTION
+  Port forward out of the cluster to the current device
+```
+
+## `taac ssh:info NAME`
+
+Get taac cluster SSH information
+
+```
+USAGE
+  $ taac ssh:info NAME [-u <value>]
+
+ARGUMENTS
+  NAME  The name of the cluster
+
+FLAGS
+  -u, --user=<value>  The username of the user to use
+
+DESCRIPTION
+  Get taac cluster SSH information
+```
+<!-- commandsstop -->

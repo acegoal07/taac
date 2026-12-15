@@ -1,5 +1,7 @@
 import { Command, ux } from '@oclif/core';
-import { rename, rm } from 'node:fs/promises';
+import { cp, mkdtemp, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 
 import { nameArg } from '../../args/index.js';
 import {
@@ -10,13 +12,12 @@ import {
    portFlag
 } from '../../flags/index.js';
 import { checkCluster, checkDocker } from '../../lib/checkers.js';
+import { type ClusterData } from '../../lib/cluster-data-schemas.js';
 import { clusterOptions } from '../../lib/cluster-options.js';
-import { type ClusterData } from '../../lib/cluster-schema.js';
 import Cluster from '../../lib/cluster.js';
 
 export default class ClusterEdit extends Command {
    static override readonly args = { name: nameArg() };
-
    static override readonly description = 'Edits a taac cluster';
    static override readonly flags = {
       commands: commandsFlag(),
@@ -43,7 +44,10 @@ export default class ClusterEdit extends Command {
       const cluster = new Cluster(args.name);
 
       // Check that cluster exists
-      await checkCluster(this, cluster);
+      await checkCluster(this, cluster, {
+         state: 'down',
+         stateMessage: 'The cluster must be stopped to edit'
+      });
 
       // Get cluster information
       const clusterData: ClusterData | undefined = cluster.dumpInfo();
@@ -71,19 +75,24 @@ export default class ClusterEdit extends Command {
          (key) => JSON.stringify(clusterData[key]) !== JSON.stringify(updatedCluster[key])
       );
 
-      // Make sure there is ta least one change
+      // Make sure there is at least one change
       if (!isChanged) {
          this.error(ux.colorize('yellow', 'No changes were made'));
       }
 
-      // Switch current cluster to a .bak so it can be restored if something goes wrong
+      // Copy the cluster to temp as a backup for restore on failure
       ux.action.start('Backing up old cluster');
 
-      const backupPath = `${cluster.path}.${Date.now()}.bak`;
+      const backupPath = await mkdtemp(path.join(os.tmpdir(), 'taac-'));
 
       try {
-         await cluster.destroy(true);
-         await rename(cluster.path, backupPath);
+         await cp(cluster.path, backupPath, { recursive: true });
+         if (!(await cluster.destroy(false))) {
+            await rm(backupPath, { force: true, recursive: true });
+            ux.action.stop(ux.colorize('red', 'Failed'));
+            this.error(ux.colorize('red', 'Failed to destroy cluster'));
+         }
+
          ux.action.stop(ux.colorize('green', 'Successful'));
       } catch {
          ux.action.stop(ux.colorize('red', 'Failed'));
@@ -93,17 +102,14 @@ export default class ClusterEdit extends Command {
       // Create updated cluster
       ux.action.start('Updating cluster with new options');
       if (await cluster.create(updatedCluster)) {
-         await rm(backupPath, {
-            force: true,
-            recursive: true
-         });
+         await rm(backupPath, { force: true, recursive: true });
          ux.action.stop(ux.colorize('green', 'Successful'));
          this.log(
             ux.colorize('green', `\nSuccessfully updated ${cluster.name} with its new options\n`)
          );
       } else {
-         await cluster.destroy();
-         await rename(backupPath, cluster.path);
+         await cp(backupPath, cluster.path, { recursive: true });
+         await rm(backupPath, { force: true, recursive: true });
          ux.action.stop(ux.colorize('red', 'Failed'));
          this.error(ux.colorize('red', 'Failed to update cluster with new options'));
       }

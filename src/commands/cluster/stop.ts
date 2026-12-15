@@ -6,7 +6,6 @@ import Cluster from '../../lib/cluster.js';
 
 export default class ClusterStop extends Command {
    static override readonly args = { name: nameArg() };
-
    static override readonly description = 'Stops a running taac cluster';
 
    public async run(): Promise<void> {
@@ -36,7 +35,7 @@ export default class ClusterStop extends Command {
             this.error(
                ux.colorize(
                   'red',
-                  `\nAn error occurred while initialising the cluster:\n${error instanceof Error ? error.message : String(error)}`
+                  `\nAn error occurred while stopping the cluster:\n${error instanceof Error ? error.message : String(error)}`
                )
             );
          });

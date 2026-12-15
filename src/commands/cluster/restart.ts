@@ -7,7 +7,6 @@ import { handleClusterError } from '../../lib/errors.js';
 
 export default class ClusterRestart extends Command {
    static override readonly args = { name: nameArg() };
-
    static override readonly description = 'Restarts a running taac cluster';
 
    public async run(): Promise<void> {
@@ -39,7 +38,7 @@ export default class ClusterRestart extends Command {
             this.error(
                ux.colorize(
                   'red',
-                  `\nAn error occurred while initialising the cluster:\n${error instanceof Error ? error.message : String(error)}\n`
+                  `\nAn error occurred while stopping the cluster:\n${error instanceof Error ? error.message : String(error)}\n`
                )
             );
          });
@@ -61,7 +60,9 @@ export default class ClusterRestart extends Command {
                   )
             );
          })
-         .catch((error: unknown) => {
+         .catch(async (error: unknown) => {
+            await cluster.stop();
+
             ux.action.stop(ux.colorize('red', 'Failed'));
 
             this.error(

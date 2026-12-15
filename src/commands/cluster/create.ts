@@ -44,6 +44,7 @@ export default class ClusterCreate extends Command {
       }),
       nodes: nodesFlag({
          default: clusterOptions.nodes.count.default,
+         max: clusterOptions.nodes.count.max,
          min: clusterOptions.nodes.count.min
       }),
       packages: packagesFlag({
@@ -97,7 +98,13 @@ export default class ClusterCreate extends Command {
                   )
                }
             ],
-            port: flags.port
+            port: flags.port,
+            users: [
+               {
+                  sudo: true,
+                  username: clusterOptions.users.username.default
+               }
+            ]
          })
       ) {
          // Success spinner
@@ -148,7 +155,9 @@ export default class ClusterCreate extends Command {
                      )
                );
             })
-            .catch((error: unknown) => {
+            .catch(async (error: unknown) => {
+               await cluster.stop();
+
                ux.action.stop(ux.colorize('red', 'Failed'));
 
                this.error(

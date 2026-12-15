@@ -7,7 +7,6 @@ import { handleClusterError } from '../../lib/errors.js';
 
 export default class ClusterStart extends Command {
    static override readonly args = { name: nameArg() };
-
    static override readonly description = 'Starts a stopped taac cluster';
 
    public async run(): Promise<void> {
@@ -49,7 +48,9 @@ export default class ClusterStart extends Command {
                   )
             );
          })
-         .catch((error: unknown) => {
+         .catch(async (error: unknown) => {
+            await cluster.stop();
+
             ux.action.stop(ux.colorize('red', 'Failed'));
 
             this.error(

@@ -1,5 +1,5 @@
 import Dockerode from 'dockerode';
-import { appendFileSync, chmodSync, writeFileSync } from 'node:fs';
+import { appendFile, chmod, writeFile } from 'node:fs/promises';
 import { utils } from 'ssh2';
 
 import { clusterOptions } from './cluster-options.js';
@@ -19,19 +19,19 @@ export function createNodeName(index: number, partition: string): string {
  * @param destination the destination of the keys (Shouldn't include file extensions as it'll be used for both public and private key)
  * @returns The generated keyPair
  */
-export function createKeyPair(
+export async function createKeyPair(
    authorizedKeysPath: string,
    destination: string
-): { private: string; public: string } {
+): Promise<{ private: string; public: string }> {
    const keyPair = utils.generateKeyPairSync('ed25519');
 
-   writeFileSync(`${destination}.pub`, keyPair.public);
-   chmodSync(`${destination}.pub`, 0o644);
+   await writeFile(`${destination}.pub`, keyPair.public);
+   await chmod(`${destination}.pub`, 0o644);
 
-   writeFileSync(destination, keyPair.private);
-   chmodSync(destination, 0o600);
+   await writeFile(destination, keyPair.private);
+   await chmod(destination, 0o600);
 
-   appendFileSync(authorizedKeysPath, `${keyPair.public} \n`);
+   await appendFile(authorizedKeysPath, `${keyPair.public} \n`);
 
    return keyPair;
 }
@@ -40,7 +40,7 @@ export function createKeyPair(
  * Checks whether or not docker is running on the system
  * @returns Whether or not docker is running
  */
-export async function dockerUp(): Promise<boolean> {
+export async function isDockerUp(): Promise<boolean> {
    try {
       await new Dockerode().ping();
       return true;
@@ -66,6 +66,31 @@ export function validateName(value: string): string {
    if (!clusterOptions.name.pattern.test(value)) {
       throw new Error(
          'The name must start with a lowercase letter or number and contain only lowercase letters, numbers, hyphens, and underscores'
+      );
+   }
+
+   return value;
+}
+
+/**
+ * Validates the username
+ * @param value The username to validate
+ * @returns The validated name
+ */
+export function validateUser(value: string): string {
+   if (value.length === 0) {
+      throw new Error('The username cannot be empty');
+   }
+
+   if (value.length > clusterOptions.users.username.max) {
+      throw new Error(
+         `The username cannot be more than ${clusterOptions.users.username.max} characters`
+      );
+   }
+
+   if (!clusterOptions.users.username.pattern.test(value)) {
+      throw new Error(
+         'The username must start with a lowercase letter or number and contain only lowercase letters and numbers'
       );
    }
 
