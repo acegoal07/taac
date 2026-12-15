@@ -90,14 +90,7 @@
       "lint": "eslint src/",
       "lint:fix": "eslint src/ --fix",
       "format": "prettier . --write",
-      "prepack": "oclif manifest && oclif readme",
+      "prepack": "npm run build && oclif manifest && oclif readme --aliases --no-source-links",
       "postpack": "shx rm -f oclif.manifest.json"
-   },
-   "prettier": {
-      "semi": true,
-      "singleQuote": true,
-      "trailingComma": "none",
-      "printWidth": 100,
-      "tabWidth": 3
    }
 }

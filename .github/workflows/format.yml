@@ -7,6 +7,10 @@ on:
 permissions:
    contents: write
 
+concurrency:
+   group: pr-bots-${{ github.event.pull_request.number }}
+   cancel-in-progress: false
+
 jobs:
    format:
       name: format
