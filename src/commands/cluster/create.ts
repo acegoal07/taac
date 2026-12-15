@@ -15,8 +15,7 @@ import {
 import { clusterOptions } from '../../lib/cluster-options.js';
 import Cluster from '../../lib/cluster.js';
 import { handleClusterError } from '../../lib/errors.js';
-
-import { createNodeName } from '../../lib/util.js';
+import { createNodeName } from '../../lib/util.js'
 
 export default class ClusterCreate extends Command {
    static override readonly description = 'Creates a clusters using the flags provided';
