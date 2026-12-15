@@ -21,10 +21,11 @@ export default class ClusterExecute extends Command {
       // Get cluster
       const cluster = new Cluster(args.name);
 
-      // Checks whether the cluster exists
+      // Checks whether the cluster controller is reachable
       await checkCluster(this, cluster, {
+         scope: 'controller',
          state: 'up',
-         stateMessage: 'The cluster needs to be running to execute a command'
+         stateMessage: 'The cluster controller needs to be running to execute a command'
       });
 
       // Create spinner
