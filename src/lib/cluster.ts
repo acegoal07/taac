@@ -42,9 +42,9 @@ export default class Cluster {
            username: string;
         }
    > {
-      username ??= this.options!.users.find((value) => value.sudo)!.username;
+      username ??= this.options?.users.find((value) => value.sudo)?.username;
 
-      if (!this.hasUser(username)) {
+      if (!username || !this.hasUser(username)) {
          return undefined;
       }
 
