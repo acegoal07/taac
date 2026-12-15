@@ -69,7 +69,7 @@ taac ssh my-cluster
 
 This will take you to the login node, where you will have an account with slurm set up for you, with `sinfo`, `squeue`, and `srun` all being available to run.
 
-If you would like to see the files that are being used to run the custer, look at the `info` command and go to the path it shows.
+If you would like to see the files that are being used to run the cluster, look at the `info` command and go to the path it shows.
 
 ## Stopping and Destroying
 

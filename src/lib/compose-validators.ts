@@ -115,6 +115,24 @@ export function validateClusterData(data: ClusterData): {
       );
    }
 
+   // Check users
+   const userNames = new Set<string>();
+   const duplicateUserNames = new Set<string>();
+
+   // Gather user information
+   for (const user of data.users) {
+      if (userNames.has(user.username)) {
+         duplicateUserNames.add(user.username);
+      }
+
+      userNames.add(user.username);
+   }
+
+   // Check if there are any duplicate users
+   if (duplicateUserNames.size > 0) {
+      reasons.push(`There are duplicate users: ${[...duplicateUserNames].join(', ')}`);
+   }
+
    // If there are any reasons return that its not valid and its reason
    if (reasons.length > 0) {
       return {

@@ -43,7 +43,7 @@ export async function checkCluster(
       context.error(ux.colorize('yellow', 'No cluster exists with that name'));
    }
 
-   // Check the sate of the cluster
+   // Check the state of the cluster
    if (options?.state) {
       const isUp = await cluster.isUp();
 

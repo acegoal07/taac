@@ -219,7 +219,7 @@ export default class Cluster {
 
    /**
     * Checks whether the clusters exists or not
-    * @returns {boolean} Whether ot not the clusters exists
+    * @returns {boolean} Whether or not the clusters exists
     */
    exists(): boolean {
       return this.options !== undefined;
@@ -235,7 +235,7 @@ export default class Cluster {
    }
 
    /**
-    * Checks whether or not all the containers in a cluster is running
+    * Checks whether one container is running or not
     * @returns Whether or not the cluster is running
     */
    async isUp(): Promise<boolean> {
