@@ -27,54 +27,53 @@ export default class NodeDrain extends Command {
       // Check that the controller is reachable
       await checkCluster(this, cluster, { scope: 'controller', state: 'up' });
 
-      // Check that the node is available and not drained or down
       ux.action.start('Checking node state');
 
+      // Check if the node exists
       if (!(await cluster.nodeExists(args.node))) {
          ux.action.stop(ux.colorize('red', 'Failed'));
-         this.error(ux.colorize('red', `Could not find the node: ${args.node}`));
+         this.error(ux.colorize('red', `Could not find a node called ${args.node}`));
       }
 
+      // Check if the node is down
       if ((await cluster.nodeStatus(args.node)) === 'down') {
          ux.action.stop(ux.colorize('red', 'Failed'));
          this.error(ux.colorize('red', `Node ${args.node} is down`));
       }
 
       // Check to see if node is already drained
-      const nodeOutput = await cluster.execCommand(`scontrol show node ${args.node}`);
-
-      if (nodeOutput?.out.includes('DRAIN')) {
+      if ((await cluster.execCommand(`scontrol show node ${args.node}`))?.out.includes('DRAIN')) {
          ux.action.stop(ux.colorize('red', 'Failed'));
          this.error(ux.colorize('red', `Node ${args.node} is already drained`));
       }
 
       ux.action.stop(ux.colorize('green', 'Successful'));
 
+      // Drain the node
       ux.action.start('Draining node');
 
       let output;
-
       try {
          output = await cluster.execCommand(
             `scontrol update NodeName=${args.node}, State=DRAIN Reason="taac"`
          );
       } catch (error) {
          ux.action.stop(ux.colorize('red', 'Failed'));
-         const message = handleClusterError(error);
-         this.error(ux.colorize('red', `Failed to drain node.\n${message}`));
+         this.error(ux.colorize('red', `Failed to drain node.\n${handleClusterError(error)}`));
       }
 
+      // If no output return an error
       if (output === undefined) {
          ux.action.stop(ux.colorize('red', 'Failed'));
          this.error(ux.colorize('red', 'Failed to drain node'));
       }
 
+      // Send a success message if all succeeds
       ux.action.stop(ux.colorize('green', 'Successful'));
-
       this.log(
          ux.colorize(
             'green',
-            `Node successfully drained\nRun taac node:resume ${args.cluster} ${args.node} to undrain it.`
+            `\nNode successfully drained\nRun taac node:resume ${args.cluster} ${args.node} to undrain it\n`
          )
       );
    }

@@ -213,7 +213,7 @@ export default class Cluster {
     * @param command The command to execute
     * @returns The outcome of the command
     */
-   async execCommand(command: string): Promise<IDockerComposeResult | undefined> {
+   async execCommand(command: string): Promise<IDockerComposeResult> {
       return exec('login', command, { cwd: this.path });
    }
 
@@ -235,33 +235,16 @@ export default class Cluster {
    }
 
    /**
-    * Checks whether or not the cluster controller is running
-    * @returns Whether or not the cluster controller is running
-    */
-   async isControllerUp(): Promise<boolean> {
-      try {
-         const controllerInformation = await ps({
-            commandOptions: ['--all', 'login'],
-            cwd: this.path
-         });
-
-         return controllerInformation.data.services.some((service) =>
-            service.state.toLowerCase().startsWith('up')
-         );
-      } catch {
-         return false;
-      }
-   }
-
-   /**
-    * Checks whether or not at least one container in the cluster is running
+    * Checks whether either a certain part of the cluster is running or
+    * whether all of the cluster is running
+    * @param target The part of the cluster to target
     * @returns Whether or not the cluster is running
     */
-   async isUp(): Promise<boolean> {
+   async isUp(target = ''): Promise<boolean> {
       try {
-         return (await ps({ commandOptions: ['--all'], cwd: this.path })).data.services.some(
-            (service) => service.state.toLowerCase().startsWith('up')
-         );
+         return (
+            await ps({ commandOptions: ['--all', ...(target ? [target] : [])], cwd: this.path })
+         ).data.services.some((service) => service.state.toLowerCase().startsWith('up'));
       } catch {
          return false;
       }
@@ -289,10 +272,8 @@ export default class Cluster {
     */
    async nodeStatus(node: string): Promise<'down' | 'up'> {
       try {
-         const nodeInformation = await ps({ commandOptions: [node], cwd: this.path });
-
-         return nodeInformation.data.services.some((service) =>
-            service.state.toLowerCase().startsWith('up')
+         return (await ps({ commandOptions: [node], cwd: this.path })).data.services.some(
+            (service) => service.state.toLowerCase().startsWith('up')
          )
             ? 'up'
             : 'down';

@@ -28,14 +28,15 @@ export default class NodeStart extends Command {
       // Check that the controller is reachable
       await checkCluster(this, cluster, { scope: 'controller', state: 'up' });
 
-      // Check that the node exists and is stopped
       ux.action.start('Checking node state');
 
+      // Check if the node exists
       if (!(await cluster.nodeExists(args.node))) {
          ux.action.stop(ux.colorize('red', 'Failed'));
          this.error(ux.colorize('red', `Could not find the node: ${args.node}`));
       }
 
+      // Check if the node is up
       if ((await cluster.nodeStatus(args.node)) === 'up') {
          ux.action.stop(ux.colorize('red', 'Failed'));
          this.error(ux.colorize('red', `Node ${args.node} is already running`));
@@ -43,35 +44,35 @@ export default class NodeStart extends Command {
 
       ux.action.stop(ux.colorize('green', 'Successful'));
 
+      // Start the node container
       ux.action.start('Starting node container');
 
       try {
          await upOne(args.node, { cwd: cluster.path });
       } catch (error) {
          ux.action.stop(ux.colorize('red', 'Failed'));
-         const message = handleClusterError(error);
-         this.error(ux.colorize('red', `Failed to start the node container.\n${message}`));
+         this.error(
+            ux.colorize('red', `Failed to start the node container\n${handleClusterError(error)}`)
+         );
       }
 
       ux.action.stop(ux.colorize('green', 'Successful'));
 
+      // Resume the node
       ux.action.start('Resuming node');
 
       try {
          await cluster.execCommand(`scontrol update NodeName=${args.node} State=RESUME`);
       } catch (error) {
          const message = handleClusterError(error);
-
-         // The controller rejects State=RESUME when re-registration already
-         // returned the node to service, that is a success, anything else is not
          if (!message.includes('Invalid node state transition')) {
             ux.action.stop(ux.colorize('red', 'Failed'));
-            this.error(ux.colorize('red', `Failed to resume node.\n${message}`));
+            this.error(ux.colorize('red', `Failed to resume node\n${message}`));
          }
       }
 
+      // Send a success message if all succeeds
       ux.action.stop(ux.colorize('green', 'Successful'));
-
-      this.log(ux.colorize('green', 'Node successfully started'));
+      this.log(ux.colorize('green', '\nNode successfully started\n'));
    }
 }

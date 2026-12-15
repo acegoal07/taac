@@ -47,8 +47,7 @@ export async function checkCluster(
 
    // Check the state of the cluster
    if (options?.state) {
-      const isUp =
-         options.scope === 'controller' ? await cluster.isControllerUp() : await cluster.isUp();
+      const isUp = await cluster.isUp(options.scope === 'controller' ? 'login' : '');
 
       if ((!isUp && options.state === 'up') || (isUp && options.state === 'down')) {
          ux.action.stop(ux.colorize('red', isUp ? 'Already Running' : 'Not Running'));
