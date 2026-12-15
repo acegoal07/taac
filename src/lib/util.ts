@@ -40,7 +40,7 @@ export async function createKeyPair(
  * Checks whether or not docker is running on the system
  * @returns Whether or not docker is running
  */
-export async function dockerUp(): Promise<boolean> {
+export async function isDockerUp(): Promise<boolean> {
    try {
       await new Dockerode().ping();
       return true;
@@ -83,7 +83,9 @@ export function validateUser(value: string): string {
    }
 
    if (value.length > clusterOptions.users.username.max) {
-      throw new Error(`The username cannot be more than ${clusterOptions.name.max} characters`);
+      throw new Error(
+         `The username cannot be more than ${clusterOptions.users.username.max} characters`
+      );
    }
 
    if (!clusterOptions.users.username.pattern.test(value)) {

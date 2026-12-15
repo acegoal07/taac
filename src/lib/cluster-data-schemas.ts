@@ -58,6 +58,7 @@ export const clusterDataSchema = z.object({
    users: userSchema
       .array()
       .min(1)
+      .refine((users) => users.some((user) => user.sudo))
       .default([{ sudo: true, username: clusterOptions.users.username.default }])
 });
 

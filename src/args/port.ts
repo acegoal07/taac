@@ -23,13 +23,13 @@ const optionalPortArg = (description: string, min?: number, max?: number) =>
       required: false
    });
 
-type RequiredNameArg = ReturnType<typeof requiredPortArg>;
-type OptionalNameArg = ReturnType<typeof optionalPortArg>;
+type RequiredPortArg = ReturnType<typeof requiredPortArg>;
+type OptionalPortArg = ReturnType<typeof optionalPortArg>;
 
-export function portArg(options?: PortArgOptions & { required?: true }): RequiredNameArg;
-export function portArg(options: PortArgOptions & { required: false }): OptionalNameArg;
+export function portArg(options?: PortArgOptions & { required?: true }): RequiredPortArg;
+export function portArg(options: PortArgOptions & { required: false }): OptionalPortArg;
 
-export function portArg(options: PortArgOptions = {}): OptionalNameArg | RequiredNameArg {
+export function portArg(options: PortArgOptions = {}): OptionalPortArg | RequiredPortArg {
    const description = options.description ?? 'The port number';
 
    if (options.required === false) {

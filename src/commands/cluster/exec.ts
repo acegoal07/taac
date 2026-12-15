@@ -5,13 +5,13 @@ import { checkCluster, checkDocker } from '../../lib/checkers.js';
 import Cluster from '../../lib/cluster.js';
 import { handleClusterError } from '../../lib/errors.js';
 
-export default class ClusterCreate extends Command {
+export default class ClusterExecute extends Command {
    // eslint-disable-next-line perfectionist/sort-objects
    static override readonly args = { name: nameArg(), command: commandArg() };
    static override readonly description = 'Execute a command on the clusters login node';
 
    public async run(): Promise<void> {
-      const { args } = await this.parse(ClusterCreate);
+      const { args } = await this.parse(ClusterExecute);
 
       this.log();
 
@@ -21,10 +21,11 @@ export default class ClusterCreate extends Command {
       // Get cluster
       const cluster = new Cluster(args.name);
 
-      // Checks whether the cluster exists
+      // Checks whether the cluster controller is reachable
       await checkCluster(this, cluster, {
+         scope: 'controller',
          state: 'up',
-         stateMessage: 'The cluster needs to be running to execute a command'
+         stateMessage: 'The cluster controller needs to be running to execute a command'
       });
 
       // Create spinner

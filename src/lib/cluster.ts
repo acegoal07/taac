@@ -42,9 +42,9 @@ export default class Cluster {
            username: string;
         }
    > {
-      username ??= this.options!.users.find((value) => value.sudo)!.username;
+      username ??= this.options?.users.find((value) => value.sudo)?.username;
 
-      if (!this.hasUser(username)) {
+      if (!username || !this.hasUser(username)) {
          return undefined;
       }
 
@@ -219,7 +219,7 @@ export default class Cluster {
 
    /**
     * Checks whether the clusters exists or not
-    * @returns {boolean} Whether ot not the clusters exists
+    * @returns {boolean} Whether or not the clusters exists
     */
    exists(): boolean {
       return this.options !== undefined;
@@ -254,18 +254,13 @@ export default class Cluster {
    }
 
    /**
-    * Checks whether or not all the containers in a cluster is running
+    * Checks whether or not at least one container in the cluster is running
     * @returns Whether or not the cluster is running
     */
    async isUp(): Promise<boolean> {
       try {
-         const clusterInformation = await ps({ commandOptions: ['--all'], cwd: this.path });
-
-         return (
-            clusterInformation.data.services.length > 0 &&
-            clusterInformation.data.services.every((service) =>
-               service.state.toLowerCase().startsWith('up')
-            )
+         return (await ps({ commandOptions: ['--all'], cwd: this.path })).data.services.some(
+            (service) => service.state.toLowerCase().startsWith('up')
          );
       } catch {
          return false;
@@ -311,21 +306,19 @@ export default class Cluster {
     * @returns {ClusterData | undefined} The cluster options
     */
    readInfo(): ClusterData | undefined {
-      let file: string;
-
+      // Read the file, a corrupt file is treated the same as a missing one
       try {
-         file = readFileSync(path.join(this.path, 'cluster'), 'utf8');
+         const file = readFileSync(path.join(this.path, 'cluster'), 'utf8');
+         const clusterData = clusterDataSchema.safeParse(JSON.parse(file));
+
+         if (clusterData.success) {
+            return clusterData.data;
+         }
       } catch {
          return undefined;
       }
 
-      const clusterData = clusterDataSchema.safeParse(JSON.parse(file));
-
-      if (!clusterData.success) {
-         return undefined;
-      }
-
-      return clusterData.data;
+      return undefined;
    }
 
    /**
@@ -333,21 +326,18 @@ export default class Cluster {
     * @returns A promise resolving to the metadata
     */
    async readMetadata(): Promise<ClusterMetadata> {
-      let file: string;
-
       try {
-         file = await readFile(path.join(this.path, 'metadata.json'), 'utf8');
+         const file = await readFile(path.join(this.path, 'metadata.json'), 'utf8');
+         const clusterMetadata = clusterMetadataSchema.safeParse(JSON.parse(file));
+
+         if (clusterMetadata.success) {
+            return clusterMetadata.data;
+         }
       } catch {
          return clusterMetadataSchema.parse({});
       }
 
-      const clusterMetadata = clusterMetadataSchema.safeParse(JSON.parse(file));
-
-      if (!clusterMetadata.success) {
-         return clusterMetadataSchema.parse({});
-      }
-
-      return clusterMetadata.data;
+      return clusterMetadataSchema.parse({});
    }
 
    /**

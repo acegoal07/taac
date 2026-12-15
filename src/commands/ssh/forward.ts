@@ -38,8 +38,8 @@ export default class SshForward extends Command {
       // Get cluster
       const cluster = new Cluster(args.name);
 
-      // Checks whether the cluster exists
-      await checkCluster(this, cluster, { state: 'up' });
+      // Checks whether the cluster controller is reachable
+      await checkCluster(this, cluster, { scope: 'controller', state: 'up' });
 
       this.log();
 

@@ -36,11 +36,7 @@ export default class ClusterExport extends Command {
       // Get the destination
       let destination;
       if (flags.outputFile) {
-         try {
-            destination = path.resolve(process.cwd(), flags.outputFile);
-         } catch {
-            this.error(ux.colorize('red', `\nCould not write to file ${destination}`));
-         }
+         destination = path.resolve(process.cwd(), flags.outputFile);
       } else {
          destination = path.join(
             process.cwd(),

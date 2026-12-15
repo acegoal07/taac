@@ -37,14 +37,7 @@ export default class SshInfo extends Command {
 
       // Output SSH connection information
       this.log(
-         `\nusername: ${
-            flags.user
-               ? connectionInfo.username
-               : cluster
-                    .dumpInfo()
-                    ?.users.map((user) => user.username)
-                    .join('|')
-         }\nhost: ${connectionInfo.host}\nport: ${connectionInfo.port}\nKey path: ${connectionInfo.privateKeyPath}\n`
+         `\nusername: ${connectionInfo.username}\nhost: ${connectionInfo.host}\nport: ${connectionInfo.port}\nKey path: ${connectionInfo.privateKeyPath}\n`
       );
    }
 }
