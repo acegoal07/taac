@@ -33,6 +33,14 @@ export const nodeSchema = z.object({
 
 export const partitionSchema = z.object({
    default: z.boolean().default(clusterOptions.partitions.default.default),
+   defaultRuntime: z
+      .string()
+      .regex(clusterOptions.partitions.defaultRunTime.pattern, 'Invalid Slurm time format')
+      .optional(),
+   maxRuntime: z
+      .string()
+      .regex(clusterOptions.partitions.maxRunTime.pattern, 'Invalid Slurm time format')
+      .optional(),
    name: z
       .string()
       .trim()

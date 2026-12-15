@@ -56,20 +56,22 @@ cluster-compose.yaml
 ```yaml
 name: compose-test
 nodes:
-   - prefix: node
-     count: 1
-     cpus: 1
-     memory: 1024
+  - prefix: node
+    count: 1
+    cpus: 1
+    memory: 1024
 partitions:
-   - name: debug
-     default: false
-     nodes:
-        - node01
+  - name: debug
+    default: false
+    nodes:
+      - node01
+    maxRuntime: "10:00:00"
+    defaultRuntime: "1:00:00"
 users:
-   - username: dev
-     sudo: true
-   - username: user
-     sudo: false
+  - username: dev
+    sudo: true
+  - username: user
+    sudo: false
 database: false
 commands: []
 packages: []
@@ -85,7 +87,7 @@ $ npm install -g @acegoal07/taac
 $ taac COMMAND
 running command...
 $ taac (--version)
-@acegoal07/taac/1.1.8 linux-x64 node-v24.22.3
+@acegoal07/taac/1.1.8 linux-x64 node-v26.15.0
 $ taac --help [COMMAND]
 USAGE
   $ taac COMMAND
