@@ -112,6 +112,10 @@ USAGE
 * [`taac help [COMMAND]`](#taac-help-command)
 * [`taac info NAME`](#taac-info-name)
 * [`taac info:all`](#taac-infoall)
+* [`taac node:drain CLUSTER NODE`](#taac-nodedrain-cluster-node)
+* [`taac node:resume CLUSTER NODE`](#taac-noderesume-cluster-node)
+* [`taac node:start CLUSTER NODE`](#taac-nodestart-cluster-node)
+* [`taac node:stop CLUSTER NODE`](#taac-nodestop-cluster-node)
 * [`taac ssh NAME`](#taac-ssh-name)
 * [`taac ssh:forward NAME PORT`](#taac-sshforward-name-port)
 * [`taac ssh:info NAME`](#taac-sshinfo-name)
@@ -415,6 +419,70 @@ FLAGS
 
 DESCRIPTION
   Lists all taac clusters that have been created
+```
+
+## `taac node:drain CLUSTER NODE`
+
+Drains a node of a cluster
+
+```
+USAGE
+  $ taac node:drain CLUSTER NODE
+
+ARGUMENTS
+  CLUSTER  The name of the cluster
+  NODE     The name of the node
+
+DESCRIPTION
+  Drains a node of a cluster
+```
+
+## `taac node:resume CLUSTER NODE`
+
+Resumes a drained node
+
+```
+USAGE
+  $ taac node:resume CLUSTER NODE
+
+ARGUMENTS
+  CLUSTER  The name of the cluster
+  NODE     The name of the node
+
+DESCRIPTION
+  Resumes a drained node
+```
+
+## `taac node:start CLUSTER NODE`
+
+Starts a stopped node
+
+```
+USAGE
+  $ taac node:start CLUSTER NODE
+
+ARGUMENTS
+  CLUSTER  The name of the cluster
+  NODE     The name of the node
+
+DESCRIPTION
+  Starts a stopped node
+```
+
+## `taac node:stop CLUSTER NODE`
+
+Stops a node
+
+```
+USAGE
+  $ taac node:stop CLUSTER NODE
+
+ARGUMENTS
+  CLUSTER  The name of the cluster
+  NODE     The name of the node
+
+DESCRIPTION
+  Stops a node
 ```
 
 ## `taac ssh NAME`
