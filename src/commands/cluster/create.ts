@@ -12,24 +12,25 @@ import {
    packagesFlag,
    portFlag
 } from '../../flags/index.js';
+import { checkDocker } from '../../lib/checkers.js';
 import { clusterOptions } from '../../lib/cluster-options.js';
 import Cluster from '../../lib/cluster.js';
 import { handleClusterError } from '../../lib/errors.js';
 import { createNodeName } from '../../lib/util.js';
 
 export default class ClusterCreate extends Command {
-   static override readonly description = 'Creates a clusters using the flags provided';
+   static override readonly description = 'Creates a cluster using the flags provided';
    static override readonly flags = {
       autostart: autostartFlag({ default: false }),
       commands: commandsFlag({
-         default: []
+         default: clusterOptions.commands.default
       }),
       cpus: cpusFlag({
          default: clusterOptions.nodes.cpus.default,
          min: clusterOptions.nodes.cpus.min
       }),
       database: databaseFlag({
-         default: false
+         default: clusterOptions.database.default
       }),
       memory: memoryFlag({
          default: clusterOptions.nodes.memory.default,
@@ -48,7 +49,7 @@ export default class ClusterCreate extends Command {
          min: clusterOptions.nodes.count.min
       }),
       packages: packagesFlag({
-         default: []
+         default: clusterOptions.packages.default
       }),
       port: portFlag({
          default: clusterOptions.port.default,
@@ -129,6 +130,9 @@ export default class ClusterCreate extends Command {
 
             this.exit(0);
          }
+
+         // Check whether docker is running
+         await checkDocker(this);
 
          // Start the cluster if autostart is enabled
          ux.action.start(`Starting ${cluster.name}`);
