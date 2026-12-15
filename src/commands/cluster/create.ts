@@ -15,6 +15,7 @@ import {
 import { clusterOptions } from '../../lib/cluster-options.js';
 import Cluster from '../../lib/cluster.js';
 import { handleClusterError } from '../../lib/errors.js';
+
 import { createNodeName } from '../../lib/util.js';
 
 export default class ClusterCreate extends Command {
@@ -149,10 +150,10 @@ export default class ClusterCreate extends Command {
                      'green',
                      `\n${cluster.name} has been started and can now be connected to using:\ntaac ssh ${cluster.name}\n`
                   ) +
-                     ux.colorize(
-                        'yellow',
-                        '\nSome nodes might still be starting so might not be accessible straight away\n'
-                     )
+                  ux.colorize(
+                     'yellow',
+                     '\nSome nodes might still be starting so might not be accessible straight away\n'
+                  )
                );
             })
             .catch(async (error: unknown) => {
