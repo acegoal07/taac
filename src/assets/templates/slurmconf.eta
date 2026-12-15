@@ -1,4 +1,4 @@
-ClusterName=cluster
+ClusterName=<%= it.name %>
 
 SlurmUser=slurm
 

@@ -3,6 +3,7 @@ import path from 'node:path';
 import { parse as parseYaml } from 'yaml';
 
 import { type ClusterData, clusterDataSchema } from './cluster-data-schemas.js';
+import { createNodeName } from './util.js';
 
 /**
  * Reads and validates the cluster schema
@@ -59,7 +60,7 @@ export function validateClusterData(data: ClusterData): {
    // Gather node information
    for (const node of data.nodes) {
       for (let i = 0; i < node.count; i++) {
-         const name = `${node.prefix}${String(i + 1).padStart(2, '0')}`;
+         const name = createNodeName(i + 1, node.prefix);
 
          if (nodeNames.has(name)) {
             duplicateNodeNames.add(name);

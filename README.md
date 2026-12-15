@@ -87,7 +87,7 @@ $ npm install -g @acegoal07/taac
 $ taac COMMAND
 running command...
 $ taac (--version)
-@acegoal07/taac/1.1.8 linux-x64 node-v26.15.0
+@acegoal07/taac/1.1.8 darwin-arm64 node-v26.15.0
 $ taac --help [COMMAND]
 USAGE
   $ taac COMMAND
@@ -172,7 +172,7 @@ DESCRIPTION
 
 ## `taac cluster:create`
 
-Creates a clusters using the flags provided
+Creates a cluster using the flags provided
 
 ```
 USAGE
@@ -193,7 +193,7 @@ FLAGS
   -p, --port=<value>         [default: 2200] Which port to use for the SSH
 
 DESCRIPTION
-  Creates a clusters using the flags provided
+  Creates a cluster using the flags provided
 ```
 
 ## `taac cluster:duplicate TARGET DESTINATION`
