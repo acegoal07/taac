@@ -2,10 +2,10 @@ import { Command, ux } from '@oclif/core';
 
 import { fileArg } from '../../args/index.js';
 import { autostartFlag, dryRunFlag } from '../../flags/index.js';
+import { checkDocker } from '../../lib/checkers.js';
 import Cluster from '../../lib/cluster.js';
 import { readAndValidateCompose, validateClusterData } from '../../lib/compose-validators.js';
 import { handleClusterError } from '../../lib/errors.js';
-import { checkDocker } from '../../lib/checkers.js';
 
 export default class ClusterCompose extends Command {
    static override readonly args = { file: fileArg() };
