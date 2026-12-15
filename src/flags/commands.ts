@@ -2,7 +2,7 @@ import { Flags } from '@oclif/core';
 
 export const commandsFlag = (options: { default?: string[]; description?: string } = {}) =>
    Flags.string({
-      char: 'f',
+      char: 'b',
       default: options.default,
       delimiter: ',',
       description:

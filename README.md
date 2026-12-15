@@ -176,15 +176,15 @@ Creates a cluster using the flags provided
 
 ```
 USAGE
-  $ taac cluster:create [-a] [-f <value>...] [-c <value>] [-d] [-m <value>] [-l em|lmod] [-n <value>] [-k <value>]
+  $ taac cluster:create [-a] [-b <value>...] [-c <value>] [-d] [-m <value>] [-l em|lmod] [-n <value>] [-k <value>]
     [-e <value>...] [-p <value>]
 
 FLAGS
   -a, --autostart            whether to autostart the cluster
+  -b, --commands=<value>...  [default: ] Additional commands to run during the creation of the cluster
   -c, --cpus=<value>         [default: 1] How many CPUs to give each node
   -d, --[no-]database        Whether or not a database should be setup for the cluster
   -e, --packages=<value>...  [default: ] A command separated list of packages to install when setting up the cluster
-  -f, --commands=<value>...  [default: ] Additional commands to run during the creation of the cluster
   -k, --nodes=<value>        [default: 1] How many nodes to give to the cluster
   -l, --module=<option>      [default: lmod] The module loader type to use in the cluster
                              <options: em|lmod>
@@ -218,15 +218,15 @@ Edits a taac cluster
 
 ```
 USAGE
-  $ taac cluster:edit NAME [-f <value>...] [-d] [-l em|lmod] [-e <value>...] [-p <value>]
+  $ taac cluster:edit NAME [-b <value>...] [-d] [-l em|lmod] [-e <value>...] [-p <value>]
 
 ARGUMENTS
   NAME  The name of the cluster
 
 FLAGS
+  -b, --commands=<value>...  Additional commands to run during the creation of the cluster
   -d, --[no-]database        Whether or not a database should be setup for the cluster
   -e, --packages=<value>...  A command separated list of packages to install when setting up the cluster
-  -f, --commands=<value>...  Additional commands to run during the creation of the cluster
   -l, --module=<option>      The module loader type to use in the cluster
                              <options: em|lmod>
   -p, --port=<value>         Which port to use for the SSH

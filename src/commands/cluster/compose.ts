@@ -5,6 +5,7 @@ import { autostartFlag, dryRunFlag } from '../../flags/index.js';
 import Cluster from '../../lib/cluster.js';
 import { readAndValidateCompose, validateClusterData } from '../../lib/compose-validators.js';
 import { handleClusterError } from '../../lib/errors.js';
+import { checkDocker } from '../../lib/checkers.js';
 
 export default class ClusterCompose extends Command {
    static override readonly args = { file: fileArg() };
@@ -90,6 +91,9 @@ export default class ClusterCompose extends Command {
 
             this.exit(0);
          }
+
+         // Check whether docker is running
+         await checkDocker(this);
 
          // Start the cluster if autostart is enabled
          ux.action.start(`Starting ${cluster.name}`);
