@@ -86,7 +86,7 @@
       }
    },
    "scripts": {
-      "build": "shx rm -rf dist && tsc -b && shx mkdir -p dist/assets && shx cp -r src/assets/setup_scripts dist/assets/ && shx cp -r src/assets/templates dist/assets/ && shx cp -r src/assets/entrypoint_scripts dist/assets/",
+      "build": "shx rm -rf dist && tsc -b && shx cp -r src/assets/ dist/",
       "lint": "eslint src/",
       "lint:fix": "eslint src/ --fix",
       "format": "prettier . --write",
