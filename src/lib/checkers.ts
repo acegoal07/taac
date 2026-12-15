@@ -2,7 +2,7 @@ import { type Command, ux } from '@oclif/core';
 
 import type Cluster from './cluster.js';
 
-import { dockerUp } from './util.js';
+import { isDockerUp } from './util.js';
 
 /**
  * Checks whether docker is running
@@ -11,7 +11,7 @@ import { dockerUp } from './util.js';
 export async function checkDocker(context: Command): Promise<void> {
    ux.action.start('Checking docker');
 
-   if (!(await dockerUp())) {
+   if (!(await isDockerUp())) {
       ux.action.stop(ux.colorize('red', 'Down'));
       context.error(ux.colorize('red', 'Docker needs to be running'));
    }
