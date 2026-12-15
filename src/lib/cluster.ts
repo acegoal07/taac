@@ -235,6 +235,25 @@ export default class Cluster {
    }
 
    /**
+    * Checks whether or not the cluster controller is running
+    * @returns Whether or not the cluster controller is running
+    */
+   async isControllerUp(): Promise<boolean> {
+      try {
+         const controllerInformation = await ps({
+            commandOptions: ['--all', 'login'],
+            cwd: this.path
+         });
+
+         return controllerInformation.data.services.some((service) =>
+            service.state.toLowerCase().startsWith('up')
+         );
+      } catch {
+         return false;
+      }
+   }
+
+   /**
     * Checks whether or not all the containers in a cluster is running
     * @returns Whether or not the cluster is running
     */
@@ -250,6 +269,40 @@ export default class Cluster {
          );
       } catch {
          return false;
+      }
+   }
+
+   /**
+    * Checks whether or not the specified node exists
+    * @param node The name of the node
+    * @returns Whether or not the node exists
+    */
+   async nodeExists(node: string): Promise<boolean> {
+      try {
+         const nodeInformation = await ps({ commandOptions: ['--all', node], cwd: this.path });
+
+         return nodeInformation.data.services.length > 0;
+      } catch {
+         return false;
+      }
+   }
+
+   /**
+    * Checks whether or not the specified node is running
+    * @param node The name of the node
+    * @returns Whether or not the node is up
+    */
+   async nodeStatus(node: string): Promise<'down' | 'up'> {
+      try {
+         const nodeInformation = await ps({ commandOptions: [node], cwd: this.path });
+
+         return nodeInformation.data.services.some((service) =>
+            service.state.toLowerCase().startsWith('up')
+         )
+            ? 'up'
+            : 'down';
+      } catch {
+         return 'down';
       }
    }
 
