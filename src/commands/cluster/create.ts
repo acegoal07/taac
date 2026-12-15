@@ -15,7 +15,6 @@ import {
 import { clusterOptions } from '../../lib/cluster-options.js';
 import Cluster from '../../lib/cluster.js';
 import { handleClusterError } from '../../lib/errors.js';
-
 import { createNodeName } from '../../lib/util.js';
 
 export default class ClusterCreate extends Command {
