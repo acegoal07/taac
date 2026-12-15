@@ -83,7 +83,9 @@ export function validateUser(value: string): string {
    }
 
    if (value.length > clusterOptions.users.username.max) {
-      throw new Error(`The username cannot be more than ${clusterOptions.name.max} characters`);
+      throw new Error(
+         `The username cannot be more than ${clusterOptions.users.username.max} characters`
+      );
    }
 
    if (!clusterOptions.users.username.pattern.test(value)) {

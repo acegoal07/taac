@@ -44,7 +44,10 @@ export default class ClusterEdit extends Command {
       const cluster = new Cluster(args.name);
 
       // Check that cluster exists
-      await checkCluster(this, cluster);
+      await checkCluster(this, cluster, {
+         state: 'down',
+         stateMessage: 'The cluster must be stopped to edit'
+      });
 
       // Get cluster information
       const clusterData: ClusterData | undefined = cluster.dumpInfo();
