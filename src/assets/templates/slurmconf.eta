@@ -7,12 +7,19 @@ AuthType=auth/munge
 SlurmctldHost=login
 SlurmctldPort=6817
 
+<% if (it.defaultRuntime) { %>
+DefaultTime=<%= it.defaultRuntime %>
+<% } %>
+<% if (it.maxRuntime) { %>
+MaxTime=<%= it.maxRuntime%>
+<% } %>
+
 <% if (it.database) { %>
 AccountingStorageType=accounting_storage/slurmdbd
 AccountingStorageHost=database
 AccountingStoragePort=6819
-<% } %>
 
+<% } %>
 ProctrackType=proctrack/pgid
 TaskPlugin=task/none
 JobAcctGatherType=jobacct_gather/none

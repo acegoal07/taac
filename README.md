@@ -49,7 +49,7 @@ npm i -g @acegoal07/taac
 ## Cluster Compose:
 
 For more complex cluster specifications, use `cluster:compose`. This takes in a YAML file, and creates a cluster from it.
-The following is the structure of the compose file:
+The following is the structure of the compose file with example values:
 
 cluster-compose.yaml
 
@@ -62,7 +62,7 @@ nodes:
     memory: 1024
 partitions:
   - name: debug
-    default: false
+    default: true
     nodes:
       - node01
     maxRuntime: "10:00:00"
@@ -72,12 +72,64 @@ users:
     sudo: true
   - username: user
     sudo: false
+maxRuntime: "20:00:00"
+defaultRuntime: "2:00:00"
 database: false
 commands: []
 packages: []
 module: lmod
 port: 2200
 ```
+
+### Compose file fields
+
+#### Top level (Cluster)
+
+| Field | Required | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `name` | Yes | string | - | Name of the cluster. Max 25 characters, lowercase letters/numbers with `-` and `_` after the first character (`^[a-z0-9][a-z0-9_-]*$`). |
+| `nodes` | No | list | `[{ prefix: node }]` | List of node groups to create, see [Node group](#node-group). If omitted a single node group with the default prefix is used. |
+| `partitions` | Yes | list | - | At least one partition, see [Partition](#partition). Partition nodes must match the generated node names and every node must be in a partition. |
+| `users` | No | list | `[{ username: dev, sudo: true }]` | List of users to create, see [User](#user). If omitted a single sudo `dev` user is created. When provided, at least one must have `sudo: true` and usernames must be unique. |
+| `maxRuntime` | No | string | *(null)* | Cluster wide maximum runtime limit, one of: minutes (`30`), `MM:SS` (`10:30`), `HH:MM:SS` (`20:00:00`) or `D-HH:MM:SS` (`2-12:00:00`). |
+| `defaultRuntime` | No | string | *(null)* | Cluster wide default runtime, same formats as `maxRuntime`. |
+| `database` | No | boolean | `false` | Whether a database should be setup for the cluster (required for accounting). |
+| `commands` | No | list | `[]` | Additional commands to run during the creation of the cluster. |
+| `packages` | No | list | `[]` | List of packages to install when setting up the cluster. |
+| `module` | No | enum | `lmod` | Module loader to use in the cluster, either `em` or `lmod`. |
+| `port` | No | int | `2200` | Port used for SSH into the login node, must be between 2200 and 2300. |
+
+#### Node group
+
+Each entry in `nodes` defines a group of nodes with a shared prefix.
+
+| Field | Required | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `prefix` | Yes | string | - | Prefix for the node names, numbered nodes are created as `<prefix><nn>`. Max 25 characters, lowercase letters/numbers with `-` and `_` after the first character. |
+| `count` | No | int | `1` | How many nodes to create in this group, between 1 and 99. |
+| `cpus` | No | int | `1` | CPUs given to each node in the group, minimum 1. |
+| `memory` | No | int | `1024` | Memory (MB) given to each node in the group, minimum 1024. |
+
+#### Partition
+
+Each entry in `partitions` defines a single Slurm partition.
+
+| Field | Required | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `name` | Yes | string | - | Partition name. Max 25 characters, lowercase letters/numbers with `-` and `_` after the first character. |
+| `nodes` | Yes | list | - | At least one node name to include in the partition. |
+| `default` | No | boolean | `false` | Whether this is the partition jobs are submitted to by default. |
+| `maxRuntime` | No | string | *(null)* | Partition specific maximum runtime limit, same formats as the cluster level `maxRuntime`. |
+| `defaultRuntime` | No | string | *(null)* | Partition specific default runtime, same formats as the cluster level `defaultRuntime`. |
+
+#### User
+
+Each entry in `users` defines a cluster user.
+
+| Field | Required | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `username` | Yes | string | - | Username of the user. Max 25 characters, lowercase letters/numbers only. |
+| `sudo` | No | boolean | `false` | Whether the user has sudo access. At least one user in the cluster must have `sudo: true`. |
 
 ## Usage:
 

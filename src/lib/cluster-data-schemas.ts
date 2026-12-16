@@ -53,6 +53,14 @@ export const partitionSchema = z.object({
 export const clusterDataSchema = z.object({
    commands: z.array(z.string().trim().min(1)).default([]),
    database: z.boolean().default(clusterOptions.database.default),
+   defaultRuntime: z
+      .string()
+      .regex(clusterOptions.defaultRunTime.pattern, 'Invalid Slurm time format')
+      .optional(),
+   maxRuntime: z
+      .string()
+      .regex(clusterOptions.maxRunTime.pattern, 'Invalid Slurm time format')
+      .optional(),
    module: z.enum(clusterOptions.module.options).default(clusterOptions.module.default),
    name: z.string().min(1).max(clusterOptions.name.max).regex(clusterOptions.name.pattern),
    nodes: nodeSchema.array().prefault([{ prefix: clusterOptions.nodes.prefix.default }]),
