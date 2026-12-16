@@ -59,16 +59,24 @@ export default class ClusterEdit extends Command {
       }
 
       // Merge new data with old
-      const { nodes: _nodes, ...applicableFlags } = flags;
-
-      const updates = Object.fromEntries(
-         Object.entries(applicableFlags).filter(([, value]) => value !== undefined)
-      ) as Partial<Omit<ClusterData, 'name' | 'nodes'>>;
+      const { json, ...applicableFlags } = flags;
 
       // Merge the options
       const updatedCluster: ClusterData = {
          ...clusterData,
-         ...updates
+         ...Object.fromEntries(
+            Object.entries(applicableFlags)
+               .filter(([, value]) => value !== undefined)
+               .map(([key, value]) => [
+                  key,
+                  Array.isArray(value)
+                     ? (value as unknown[]).filter(
+                          (item): item is string =>
+                             typeof item === 'string' && item.trim().length > 0
+                       )
+                     : value
+               ])
+         )
       };
 
       // Destroy old cluster if data changed
