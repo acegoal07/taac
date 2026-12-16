@@ -8,12 +8,6 @@ export const clusterOptions = {
    database: {
       default: false
    },
-   defaultRunTime: {
-      pattern: /^(?:\d+|\d+:\d{1,2}|\d+:\d{1,2}:\d{1,2}|\d+-\d+:\d{1,2}:\d{1,2})$/v
-   },
-   maxRunTime: {
-      pattern: /^(?:\d+|\d+:\d{1,2}|\d+:\d{1,2}:\d{1,2}|\d+-\d+:\d{1,2}:\d{1,2})$/v
-   },
    module: {
       default: 'lmod',
       options: ['em', 'lmod']

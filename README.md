@@ -74,8 +74,6 @@ users:
     sudo: true
   - username: user
     sudo: false
-maxRuntime: "20:00:00"
-defaultRuntime: "2:00:00"
 database: false
 commands: []
 packages: []
@@ -93,8 +91,6 @@ port: 2200
 | `nodes` | No | list | `[{ prefix: node }]` | List of node groups to create, see [Node group](#node-group). If omitted a single node group with the default prefix is used. |
 | `partitions` | Yes | list | - | At least one partition, see [Partition](#partition). Partition nodes must match the generated node names and every node must be in a partition. |
 | `users` | No | list | `[{ username: dev, sudo: true }]` | List of users to create, see [User](#user). If omitted a single sudo `dev` user is created. When provided, at least one must have `sudo: true` and usernames must be unique. |
-| `maxRuntime` | No | string | *(null)* | Cluster wide maximum runtime limit, one of: minutes (`30`), `MM:SS` (`10:30`), `HH:MM:SS` (`20:00:00`) or `D-HH:MM:SS` (`2-12:00:00`). |
-| `defaultRuntime` | No | string | *(null)* | Cluster wide default runtime, same formats as `maxRuntime`. |
 | `database` | No | boolean | `false` | Whether a database should be setup for the cluster (required for accounting). |
 | `commands` | No | list | `[]` | Additional commands to run during the creation of the cluster. |
 | `packages` | No | list | `[]` | List of packages to install when setting up the cluster. |
@@ -141,7 +137,7 @@ $ npm install -g @acegoal07/taac
 $ taac COMMAND
 running command...
 $ taac (--version)
-@acegoal07/taac/1.1.8 darwin-arm64 node-v26.15.0
+@acegoal07/taac/1.1.8 linux-x64 node-v26.15.0
 $ taac --help [COMMAND]
 USAGE
   $ taac COMMAND
