@@ -44,7 +44,7 @@ export default class DestroyAll extends Command {
 
       // If there is no clusters to delete exit out
       if (clusters.length === 0) {
-         this.log(ux.colorize('yellow', '\nNo cluster exist\n'));
+         this.log(ux.colorize('yellow', '\nNo clusters exist\n'));
          return this.exit(0);
       }
 
