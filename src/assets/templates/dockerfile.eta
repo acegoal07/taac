@@ -82,6 +82,8 @@ RUN echo "<%= user.username %> ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/<%= user
   && chmod 0440 /etc/sudoers.d/<%= user.username %>
 
 <% } %>
+
+RUN echo "PS1='\[\e[1;32m\]taac\[\e[0m\] \[\e[1;33m\]\u\[\e[0m\]@\[\e[1;34m\]\w\[\e[0m\] ❯ '" >> /home/<%= user.username %>/.bashrc
 <% } %>
 
 ENV PATH="/usr/local/slurm/bin:/usr/local/slurm/sbin:$PATH"
