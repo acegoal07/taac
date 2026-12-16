@@ -70,10 +70,14 @@ export default class ClusterEdit extends Command {
                .map(([key, value]) => [
                   key,
                   Array.isArray(value)
-                     ? (value as unknown[]).filter(
-                          (item): item is string =>
-                             typeof item === 'string' && item.trim().length > 0
-                       )
+                     ? [
+                          ...new Set(
+                             (value as unknown[]).filter(
+                                (item): item is string =>
+                                   typeof item === 'string' && item.trim().length > 0
+                             )
+                          )
+                       ]
                      : value
                ])
          )

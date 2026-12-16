@@ -77,7 +77,9 @@ export default class ClusterCreate extends Command {
       // Create cluster
       if (
          await cluster.create({
-            commands: flags.commands,
+            commands: Array.isArray(flags.commands)
+               ? [...new Set(flags.commands.filter((item) => item.trim().length > 0))]
+               : flags.commands,
             database: flags.database,
             module: flags.module,
             name: flags.name,
@@ -89,7 +91,9 @@ export default class ClusterCreate extends Command {
                   prefix: clusterOptions.nodes.prefix.default
                }
             ],
-            packages: flags.packages,
+            packages: Array.isArray(flags.packages)
+               ? [...new Set(flags.packages.filter((item) => item.trim().length > 0))]
+               : flags.packages,
             partitions: [
                {
                   default: true,
