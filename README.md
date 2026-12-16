@@ -49,6 +49,7 @@ npm i -g @acegoal07/taac
 ## Cluster Compose:
 
 For more complex cluster specifications, use `cluster:compose`. This takes in a YAML file, and creates a cluster from it.
+
 The following is the structure of the compose file with example values:
 
 cluster-compose.yaml
