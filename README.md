@@ -23,6 +23,7 @@
 ---
 
 [View on NPM](https://www.npmjs.com/package/@acegoal07/taac)
+| [Getting Started](./getting-started.md)
 
 ---
 
