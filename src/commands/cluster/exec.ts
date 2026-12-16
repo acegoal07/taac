@@ -51,6 +51,11 @@ export default class ClusterExecute extends Command {
       this.log();
 
       // Output the outcome of the command
-      this.log(commandOutput.out);
+      this.log(commandOutput.out.trim());
+
+      // Output any errors
+      if (commandOutput.err.trim().length > 0) {
+         this.log(ux.colorize('yellow', `\n${commandOutput.err.trim()}`));
+      }
    }
 }

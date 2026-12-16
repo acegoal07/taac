@@ -26,10 +26,11 @@ export default class ClusterRecreate extends Command {
       await checkCluster(this, cluster);
 
       // The dumped cluster information
-      const clusterInformation = cluster.dumpInfo();
+      const clusterData = cluster.dumpInfo();
+      const clusterMetadata = await cluster.readMetadata();
 
       // Make sure some information exists
-      if (!clusterInformation) {
+      if (!clusterData) {
          this.error('\nUnable to retrieve the information about the cluster');
       }
 
@@ -46,7 +47,10 @@ export default class ClusterRecreate extends Command {
       ux.action.start('Creating cluster');
 
       // Create cluster
-      if (await cluster.create(clusterInformation)) {
+      if (await cluster.create(clusterData)) {
+         // Restore metadata
+         await cluster.writeMetadata(clusterMetadata);
+
          // Success spinner
          ux.action.stop(ux.colorize('green', 'successful'));
 

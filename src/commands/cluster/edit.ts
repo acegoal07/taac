@@ -50,7 +50,8 @@ export default class ClusterEdit extends Command {
       });
 
       // Get cluster information
-      const clusterData: ClusterData | undefined = cluster.dumpInfo();
+      const clusterData = cluster.dumpInfo();
+      const clusterMetadata = await cluster.readMetadata();
 
       // Make sure there is cluster information
       if (!clusterData) {
@@ -102,6 +103,7 @@ export default class ClusterEdit extends Command {
       // Create updated cluster
       ux.action.start('Updating cluster with new options');
       if (await cluster.create(updatedCluster)) {
+         await cluster.writeMetadata(clusterMetadata);
          await rm(backupPath, { force: true, recursive: true });
          ux.action.stop(ux.colorize('green', 'Successful'));
          this.log(
