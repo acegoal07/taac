@@ -18,8 +18,8 @@ MaxTime=<%= it.maxRuntime%>
 AccountingStorageType=accounting_storage/slurmdbd
 AccountingStorageHost=database
 AccountingStoragePort=6819
-
 <% } %>
+
 ProctrackType=proctrack/pgid
 TaskPlugin=task/none
 JobAcctGatherType=jobacct_gather/none

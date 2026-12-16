@@ -441,7 +441,7 @@ DESCRIPTION
 
 ## `taac info NAME`
 
-Get's info about a taac cluster
+Gets info about a taac cluster
 
 ```
 USAGE
@@ -455,7 +455,7 @@ FLAGS
                          <options: table|json|list>
 
 DESCRIPTION
-  Get's info about a taac cluster
+  Gets info about a taac cluster
 ```
 
 ## `taac info:all`

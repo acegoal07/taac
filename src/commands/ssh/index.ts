@@ -76,9 +76,7 @@ export default class SshIndex extends Command {
                      return;
                   }
 
-                  stream.once('close', () => {
-                     process.stdout.off('resize', updatePtySize(stream));
-                  });
+                  stream.once('close', updatePtySize(stream));
 
                   stream.on('data', (data: Uint8Array) => {
                      process.stdout.write(data);
