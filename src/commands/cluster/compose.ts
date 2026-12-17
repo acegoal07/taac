@@ -44,16 +44,14 @@ export default class ClusterCompose extends Command {
 
       // If dry run is enabled stop early and show the user how to use
       if (flags.dryrun) {
-         const newCommand = this.argv
-            .filter((value) => value !== '--dryrun' && value !== '-D')
-            .join(' ');
          this.log(
             ux.colorize(
                'green',
-               `\nCluster configuration valid\n\nTo create this cluster run:\ntaac cluster:compose ${newCommand}\n`
+               `\nCluster configuration valid\n\nTo create this cluster run:\ntaac ${['cluster:compose', args.file, ...(flags.autostart ? ['-a'] : [])].join(' ')}\n`
             )
          );
-         this.exit();
+
+         this.exit(0);
       }
 
       // Create the cluster
