@@ -25,11 +25,7 @@ export default class ClusterCompose extends Command {
 
       const clusterData = await readAndValidateCompose(args.file).catch((error: unknown) => {
          ux.action.stop(ux.colorize('red', 'error'));
-         if (error instanceof Error) {
-            this.error(ux.colorize('red', error.message));
-         } else {
-            this.error(ux.colorize('red', 'An unknown error occurred'));
-         }
+         this.error(ux.colorize('red', `An error has occurred:\n${handleClusterError(error)}`));
       });
 
       // Make sure the cluster data is valid
