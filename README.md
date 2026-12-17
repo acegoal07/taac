@@ -214,7 +214,7 @@ ARGUMENTS
 
 FLAGS
   -D, --dryrun     If the command should be run as a dry run
-  -a, --autostart  whether to autostart the cluster
+  -a, --autostart  Whether to autostart the cluster
 
 DESCRIPTION
   Creates a cluster using the compose file provided
@@ -230,7 +230,7 @@ USAGE
     [-e <value>...] [-p <value>]
 
 FLAGS
-  -a, --autostart            whether to autostart the cluster
+  -a, --autostart            Whether to autostart the cluster
   -b, --commands=<value>...  [default: ] Additional commands to run during the creation of the cluster
   -c, --cpus=<value>         [default: 1] How many CPUs to give each node
   -d, --[no-]database        Whether or not a database should be setup for the cluster
@@ -287,7 +287,7 @@ DESCRIPTION
 
 ## `taac cluster:exec NAME COMMAND`
 
-Execute a command on the clusters login node
+Execute a command on the cluster's login node
 
 ```
 USAGE
@@ -298,7 +298,7 @@ ARGUMENTS
   COMMAND  The command to execute
 
 DESCRIPTION
-  Execute a command on the clusters login node
+  Execute a command on the cluster's login node
 ```
 
 ## `taac cluster:export NAME`
@@ -334,7 +334,7 @@ ARGUMENTS
   NAME  The name of the cluster
 
 FLAGS
-  -a, --autostart  whether to autostart the cluster
+  -a, --autostart  Whether to autostart the cluster
 
 DESCRIPTION
   Completely recreates the files for the cluster
@@ -539,7 +539,7 @@ DESCRIPTION
 
 ## `taac ssh NAME`
 
-SSH into a running taac clusters
+SSH into a running taac cluster
 
 ```
 USAGE
@@ -552,7 +552,7 @@ FLAGS
   -u, --user=<value>  The username of the user to use
 
 DESCRIPTION
-  SSH into a running taac clusters
+  SSH into a running taac cluster
 ```
 
 ## `taac ssh:forward NAME PORT`

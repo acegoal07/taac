@@ -19,7 +19,7 @@ export default class Cluster {
    private options: ClusterData | undefined;
 
    /**
-    * Create's the cluster class
+    * Creates the cluster class
     * @param name The name of the cluster
     */
    constructor(name: string) {
@@ -58,7 +58,7 @@ export default class Cluster {
    }
 
    /**
-    * Create's all the clusters information
+    * Creates all the cluster's information
     * @param options The cluster options
     * @returns Whether or not the creation was successful
     */
@@ -202,7 +202,7 @@ export default class Cluster {
 
    /**
     * Returns all the options from the cluster
-    * @returns The clusters information
+    * @returns The cluster's information
     */
    dumpInfo(): ClusterData | undefined {
       return this.options;
@@ -218,8 +218,8 @@ export default class Cluster {
    }
 
    /**
-    * Checks whether the clusters exists or not
-    * @returns {boolean} Whether or not the clusters exists
+    * Checks whether the cluster exists or not
+    * @returns {boolean} Whether or not the cluster exists
     */
    exists(): boolean {
       return this.options !== undefined;

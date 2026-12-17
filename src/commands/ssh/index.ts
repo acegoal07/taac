@@ -8,7 +8,7 @@ import Cluster from '../../lib/cluster.js';
 
 export default class SshIndex extends Command {
    static override readonly args = { name: nameArg() };
-   static override readonly description = 'SSH into a running taac clusters';
+   static override readonly description = 'SSH into a running taac cluster';
    static override readonly flags = {
       user: userFlag()
    };
@@ -43,7 +43,7 @@ export default class SshIndex extends Command {
          }
       }
 
-      // Get SHH client
+      // Get SSH client
       const conn = new Client();
 
       // Keep up-to-date with the terminal size so the remote shell can be resized alongside it

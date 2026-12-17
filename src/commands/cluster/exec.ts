@@ -8,7 +8,7 @@ import { handleClusterError } from '../../lib/errors.js';
 export default class ClusterExecute extends Command {
    // eslint-disable-next-line perfectionist/sort-objects
    static override readonly args = { name: nameArg(), command: commandArg() };
-   static override readonly description = 'Execute a command on the clusters login node';
+   static override readonly description = "Execute a command on the cluster's login node";
 
    public async run(): Promise<void> {
       const { args } = await this.parse(ClusterExecute);

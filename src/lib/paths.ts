@@ -2,7 +2,7 @@ import envPaths from 'env-paths';
 import path from 'node:path';
 
 /**
- * Gets the path to the CLI tools assets
+ * Gets the path to the CLI tools' assets
  * @param dir The directory in which to start from
  * @param destination The additional layers for the end of the path
  * @returns The completed path
