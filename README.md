@@ -234,7 +234,7 @@ FLAGS
   -b, --commands=<value>...  [default: ] Additional commands to run during the creation of the cluster
   -c, --cpus=<value>         [default: 1] How many CPUs to give each node
   -d, --[no-]database        Whether or not a database should be setup for the cluster
-  -e, --packages=<value>...  [default: ] A command separated list of packages to install when setting up the cluster
+  -e, --packages=<value>...  [default: ] A comma-separated list of packages to install when setting up the cluster
   -k, --nodes=<value>        [default: 1] How many nodes to give to the cluster
   -l, --module=<option>      [default: lmod] The module loader type to use in the cluster
                              <options: em|lmod>
@@ -276,7 +276,7 @@ ARGUMENTS
 FLAGS
   -b, --commands=<value>...  Additional commands to run during the creation of the cluster
   -d, --[no-]database        Whether or not a database should be setup for the cluster
-  -e, --packages=<value>...  A command separated list of packages to install when setting up the cluster
+  -e, --packages=<value>...  A comma-separated list of packages to install when setting up the cluster
   -l, --module=<option>      The module loader type to use in the cluster
                              <options: em|lmod>
   -p, --port=<value>         Which port to use for the SSH

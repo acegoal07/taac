@@ -25,13 +25,13 @@ export default class ClusterDuplicate extends Command {
 
       // Make sure the target cluster exists
       if (!targetCluster.exists()) {
-         this.error(ux.colorize('red', 'The targeted cluster doesnt exist'));
+         this.error(ux.colorize('red', "The targeted cluster doesn't exist"));
       }
 
       // Get the destination cluster
       const destinationCluster = new Cluster(args.destination);
 
-      // Make sure the destination doesnt already exist
+      // Make sure the destination doesn't already exist
       if (destinationCluster.exists()) {
          this.error(ux.colorize('red', 'The destination cluster already exists'));
       }

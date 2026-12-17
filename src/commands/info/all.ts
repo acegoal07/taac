@@ -1,6 +1,6 @@
 import { Command, ux } from '@oclif/core';
 import Table from 'cli-table3';
-import { existsSync, readdirSync } from 'node:fs';
+import { access, readdir } from 'node:fs/promises';
 
 import { formatFlag, stateFlag } from '../../flags/index.js';
 import Cluster from '../../lib/cluster.js';
@@ -20,7 +20,11 @@ export default class InfoAll extends Command {
       const clustersDir = pathToCluster();
 
       // Check that the dir exists
-      if (!existsSync(clustersDir)) {
+      if (
+         !(await access(clustersDir)
+            .then(() => true)
+            .catch(() => false))
+      ) {
          this.log(ux.colorize('green', '\nNo clusters exist\n'));
          this.exit(0);
       }
@@ -31,12 +35,13 @@ export default class InfoAll extends Command {
       ux.action.start('Collecting cluster information');
 
       // Read the clusters dir and filter out non folders
-      const clusterNames = readdirSync(clustersDir, { withFileTypes: true })
+      const clusters = (await readdir(clustersDir, { withFileTypes: true }))
          .filter((entry) => entry.isDirectory())
-         .map((entry) => entry.name);
+         .map((entry) => new Cluster(entry.name))
+         .filter((cluster) => cluster.exists());
 
       // Makes sure there is at least one cluster
-      if (clusterNames.length === 0) {
+      if (clusters.length === 0) {
          ux.action.stop(ux.colorize('green', 'Successful'));
          this.log(ux.colorize('green', '\nNo clusters exist\n'));
          this.exit(0);
@@ -45,14 +50,7 @@ export default class InfoAll extends Command {
       // Get all cluster information
       const clustersData = (
          await Promise.all(
-            clusterNames.map(async (name) => {
-               const cluster = new Cluster(name);
-
-               // Make sure cluster exists
-               if (!cluster.exists()) {
-                  return;
-               }
-
+            clusters.map(async (cluster) => {
                // Get cluster information
                const clusterInfo = cluster.dumpInfo();
 

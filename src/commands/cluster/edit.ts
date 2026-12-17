@@ -58,14 +58,11 @@ export default class ClusterEdit extends Command {
          this.error(ux.colorize('red', 'Failed to retrieve cluster information'));
       }
 
-      // Merge new data with old
-      const { json, ...applicableFlags } = flags;
-
-      // Merge the options
+      // Merge with old settings
       const updatedCluster: ClusterData = {
          ...clusterData,
          ...Object.fromEntries(
-            Object.entries(applicableFlags)
+            Object.entries(flags)
                .filter(([, value]) => value !== undefined)
                .map(([key, value]) => [
                   key,
