@@ -85,7 +85,15 @@ export const clusterDataSchema = z
       commands: z.array(z.string().trim().min(1)).default([]),
       database: z.boolean().default(clusterOptions.database.default),
       module: z.enum(clusterOptions.module.options).default(clusterOptions.module.default),
-      name: z.string().min(1).max(clusterOptions.name.max).regex(clusterOptions.name.pattern),
+      name: z
+         .string()
+         .trim()
+         .min(1, 'The cluster name must be at least 1 character long')
+         .max(
+            clusterOptions.name.max,
+            `The cluster name can only be ${clusterOptions.name.max} characters long`
+         )
+         .regex(clusterOptions.name.pattern, 'Invalid cluster name'),
       nodes: nodeSchema
          .array()
          .prefault([{ prefix: clusterOptions.nodes.prefix.default }])
