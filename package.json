@@ -1,7 +1,7 @@
 {
    "name": "@acegoal07/taac",
    "version": "1.1.8",
-   "description": "A CLI tool for creating, accessing and managing docker based clusters",
+   "description": "A CLI tool for creating, accessing, and managing Docker-based clusters",
    "author": "acegoal07",
    "license": "MIT",
    "repository": {
@@ -75,10 +75,13 @@
             "description": "Commands used to create and manipulate clusters"
          },
          "destroy": {
-            "description": "Commands used to destroy clusters and manage clean up their files"
+            "description": "Commands used to destroy clusters and clean up their files"
          },
          "ssh": {
-            "description": "Commands to access the taac clusters"
+            "description": "Commands to access the TAAC clusters"
+         },
+         "node": {
+            "description": "Commands to control individual cluster nodes"
          },
          "info": {
             "description": "Commands used to get information about created clusters"

@@ -29,7 +29,7 @@
 
 </div>
 
-taac is a CLI tool that allows users to create test clusters using docker. It offers the ability to customise the clusters, manage the created clusters, and access them all from within the CLI.
+taac is a CLI tool that allows users to create test clusters using Docker. It offers the ability to customise the clusters, manage the created clusters, and access them all from within the CLI.
 
 ## Requirements:
 
@@ -137,7 +137,7 @@ $ npm install -g @acegoal07/taac
 $ taac COMMAND
 running command...
 $ taac (--version)
-@acegoal07/taac/1.1.8 darwin-arm64 node-v26.15.0
+@acegoal07/taac/1.1.8 darwin-arm64 node-v26.15.1
 $ taac --help [COMMAND]
 USAGE
   $ taac COMMAND
