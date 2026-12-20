@@ -7,28 +7,49 @@ export const userSchema = z.object({
    username: z
       .string()
       .trim()
-      .min(1)
-      .max(clusterOptions.users.username.max)
-      .regex(clusterOptions.users.username.pattern)
+      .min(1, 'The username must be at least 1 character long')
+      .max(
+         clusterOptions.users.username.max,
+         `The username can only be ${clusterOptions.users.username.max} characters long`
+      )
+      .regex(clusterOptions.users.username.pattern, 'Invalid username')
 });
 
 export const nodeSchema = z.object({
    count: z
       .int()
-      .min(clusterOptions.nodes.count.min)
-      .max(clusterOptions.nodes.count.max)
+      .min(
+         clusterOptions.nodes.count.min,
+         `Node count requires a minimum of ${clusterOptions.nodes.count.min}`
+      )
+      .max(
+         clusterOptions.nodes.count.max,
+         `Node count has a limit of ${clusterOptions.nodes.count.max}`
+      )
       .default(clusterOptions.nodes.count.default),
-   cpus: z.int().min(clusterOptions.nodes.cpus.min).default(clusterOptions.nodes.cpus.default),
+   cpus: z
+      .int()
+      .min(
+         clusterOptions.nodes.cpus.min,
+         `Node CPUs must be at least ${clusterOptions.nodes.cpus.min}`
+      )
+      .default(clusterOptions.nodes.cpus.default),
    memory: z
       .int()
-      .min(clusterOptions.nodes.memory.min)
+      .min(
+         clusterOptions.nodes.memory.min,
+         `Node memory must be at least ${clusterOptions.nodes.memory.min} MBs`
+      )
       .default(clusterOptions.nodes.memory.default),
    prefix: z
       .string()
       .trim()
-      .min(1)
-      .max(clusterOptions.nodes.prefix.max)
-      .regex(clusterOptions.nodes.prefix.pattern)
+      .min(1, 'Node prefix must be at least 1 character long')
+      .max(
+         clusterOptions.nodes.prefix.max,
+         `Node prefix can only be ${clusterOptions.nodes.prefix.max} characters long`
+      )
+      .regex(clusterOptions.nodes.prefix.pattern, 'Invalid node prefix')
 });
 
 export const partitionSchema = z.object({
@@ -44,9 +65,12 @@ export const partitionSchema = z.object({
    name: z
       .string()
       .trim()
-      .min(1)
-      .max(clusterOptions.partitions.name.max)
-      .regex(clusterOptions.partitions.name.pattern),
+      .min(1, 'The partition name must be at least 1 character long')
+      .max(
+         clusterOptions.partitions.name.max,
+         `The partition name can only be ${clusterOptions.partitions.name.max} characters long`
+      )
+      .regex(clusterOptions.partitions.name.pattern, 'Invalid partition name'),
    nodes: z.array(z.string().trim().min(1)).min(1)
 });
 
@@ -55,18 +79,34 @@ export const clusterDataSchema = z.object({
    database: z.boolean().default(clusterOptions.database.default),
    module: z.enum(clusterOptions.module.options).default(clusterOptions.module.default),
    name: z.string().min(1).max(clusterOptions.name.max).regex(clusterOptions.name.pattern),
-   nodes: nodeSchema.array().prefault([{ prefix: clusterOptions.nodes.prefix.default }]),
+   nodes: nodeSchema
+      .array()
+      .prefault([{ prefix: clusterOptions.nodes.prefix.default }])
+      .refine(
+         (nodes) => new Set(nodes.map(({ prefix }) => prefix)).size === nodes.length,
+         'All node prefixes must be unique'
+      ),
    packages: z.array(z.string().trim().min(1)).default(clusterOptions.packages.default),
-   partitions: partitionSchema.array().min(1),
+   partitions: partitionSchema
+      .array()
+      .min(1, 'There must be at least 1 partition')
+      .refine(
+         (partitions) => new Set(partitions.map(({ name }) => name)).size === partitions.length,
+         'All partition names must be unique'
+      ),
    port: z
       .int()
-      .min(clusterOptions.port.min)
-      .max(clusterOptions.port.max)
+      .min(clusterOptions.port.min, `The minimum port number is ${clusterOptions.port.min}`)
+      .max(clusterOptions.port.max, `The max port number is ${clusterOptions.port.max}`)
       .default(clusterOptions.port.default),
    users: userSchema
       .array()
-      .min(1)
-      .refine((users) => users.some((user) => user.sudo))
+      .min(1, 'There must be at least 1 user')
+      .refine((users) => users.some((user) => user.sudo), 'There must be at least 1 sudo user')
+      .refine(
+         (users) => new Set(users.map(({ username }) => username)).size === users.length,
+         'All usernames must be unique'
+      )
       .default([{ sudo: true, username: clusterOptions.users.username.default }])
 });
 

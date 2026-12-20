@@ -55,48 +55,16 @@ export function validateClusterData(data: ClusterData): {
 
    // Generate nodes and check for duplicates
    const nodeNames = new Set<string>();
-   const duplicateNodeNames = new Set<string>();
 
    // Gather node information
    for (const node of data.nodes) {
       for (let i = 0; i < node.count; i++) {
-         const name = createNodeName(i + 1, node.prefix);
-
-         if (nodeNames.has(name)) {
-            duplicateNodeNames.add(name);
-         }
-
-         nodeNames.add(name);
+         nodeNames.add(createNodeName(i + 1, node.prefix));
       }
-   }
-
-   // Make sure there are no duplicate node names
-   if (duplicateNodeNames.size > 0) {
-      reasons.push(
-         `There are duplicate nodes in the nodelist: ${[...duplicateNodeNames].join(', ')}`
-      );
    }
 
    // Check partitions
-   const partitionNames = new Set<string>();
-   const duplicatePartitionNames = new Set<string>();
    const partitionNodes = new Set(data.partitions.flatMap((partition) => partition.nodes));
-
-   // Gather partition information
-   for (const partition of data.partitions) {
-      if (partitionNames.has(partition.name)) {
-         duplicatePartitionNames.add(partition.name);
-      }
-
-      partitionNames.add(partition.name);
-   }
-
-   // Check if there are any duplicate partition names
-   if (duplicatePartitionNames.size > 0) {
-      reasons.push(
-         `There are duplicate partition names: ${[...duplicatePartitionNames].join(', ')}`
-      );
-   }
 
    // Check that there is no nodes without a partition
    const nodesWithoutPartitions = nodeNames.difference(partitionNodes);
@@ -114,24 +82,6 @@ export function validateClusterData(data: ClusterData): {
       reasons.push(
          `There are partitions that have invalid node names as their nodes: ${[...invalidPartitionNodes].join(', ')}`
       );
-   }
-
-   // Check users
-   const userNames = new Set<string>();
-   const duplicateUserNames = new Set<string>();
-
-   // Gather user information
-   for (const user of data.users) {
-      if (userNames.has(user.username)) {
-         duplicateUserNames.add(user.username);
-      }
-
-      userNames.add(user.username);
-   }
-
-   // Check if there are any duplicate users
-   if (duplicateUserNames.size > 0) {
-      reasons.push(`There are duplicate users: ${[...duplicateUserNames].join(', ')}`);
    }
 
    // If there are any reasons return that its not valid and its reason
