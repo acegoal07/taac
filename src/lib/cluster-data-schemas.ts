@@ -1,6 +1,7 @@
 import z from 'zod';
 
 import { clusterOptions } from './cluster-options.js';
+import { createNodeName } from './util.js';
 
 export const userSchema = z
    .object({
@@ -126,6 +127,33 @@ export const clusterDataSchema = z
          )
          .default([{ sudo: true, username: clusterOptions.users.username.default }])
    })
-   .strict();
+   .strict()
+   .superRefine((data, ctx) => {
+      const nodeNames = new Set<string>();
+
+      for (const node of data.nodes) {
+         for (let i = 0; i < node.count; i++) {
+            nodeNames.add(createNodeName(i + 1, node.prefix));
+         }
+      }
+
+      const partitionNodes = new Set(data.partitions.flatMap((partition) => partition.nodes));
+      const nodesWithoutPartitions = nodeNames.difference(partitionNodes);
+      const invalidPartitionNodes = partitionNodes.difference(nodeNames);
+
+      if (nodesWithoutPartitions.size > 0) {
+         ctx.addIssue({
+            code: 'custom',
+            message: `There are nodes that aren't in a partition: ${[...nodesWithoutPartitions].join(', ')}`
+         });
+      }
+
+      if (invalidPartitionNodes.size > 0) {
+         ctx.addIssue({
+            code: 'custom',
+            message: `There are partitions that have invalid node names as their nodes: ${[...invalidPartitionNodes].join(', ')}`
+         });
+      }
+   });
 
 export type ClusterData = z.infer<typeof clusterDataSchema>;

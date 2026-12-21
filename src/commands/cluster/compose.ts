@@ -3,10 +3,7 @@ import { Command, ux } from '@oclif/core';
 import { fileArg } from '../../args/index.js';
 import { autostartFlag, dryRunFlag } from '../../flags/index.js';
 import { checkDocker } from '../../lib/checkers.js';
-import {
-   readAndValidateCompose,
-   validateClusterData
-} from '../../lib/cluster-compose-validators.js';
+import { readAndValidateCompose } from '../../lib/cluster-compose-validators.js';
 import Cluster from '../../lib/cluster.js';
 import { handleClusterError } from '../../lib/errors.js';
 
@@ -30,14 +27,6 @@ export default class ClusterCompose extends Command {
          ux.action.stop(ux.colorize('red', 'error'));
          this.error(ux.colorize('red', `An error has occurred:\n${handleClusterError(error)}`));
       });
-
-      // Make sure the cluster data is valid
-      const valid = validateClusterData(clusterData);
-
-      if (!valid.valid) {
-         ux.action.stop(ux.colorize('red', 'error'));
-         this.error(ux.colorize('red', valid.reason ?? 'Unknown error'));
-      }
 
       ux.action.stop(ux.colorize('green', 'successful'));
 
