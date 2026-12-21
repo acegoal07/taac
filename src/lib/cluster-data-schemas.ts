@@ -76,7 +76,9 @@ export const partitionSchema = z
             `The partition name can only be ${clusterOptions.partitions.name.max} characters long`
          )
          .regex(clusterOptions.partitions.name.pattern, 'Invalid partition name'),
-      nodes: z.array(z.string().trim().min(1)).min(1)
+      nodes: z
+         .array(z.string().trim().min(1, 'Node names must be at least 1 character long'))
+         .min(1, 'There must be at least one node per partition')
    })
    .strict();
 
