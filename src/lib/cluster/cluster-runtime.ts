@@ -115,9 +115,6 @@ export async function destroyCluster(
             force: true,
             recursive: true
          });
-
-         // Set its options to null
-         cluster.options = undefined;
       }
 
       return true;

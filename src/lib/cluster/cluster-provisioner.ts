@@ -61,7 +61,7 @@ export async function createCluster(cluster: Cluster, options: ClusterData): Pro
 
       // Setup eta
       const eta = new Eta({
-         views: pathToCLIAssets(__dirname, 'templates')
+         views: pathToCLIAssets('templates')
       });
 
       // Create compose.yaml
@@ -71,18 +71,14 @@ export async function createCluster(cluster: Cluster, options: ClusterData): Pro
       await writeFile(path.join(cluster.path, 'dockerfile'), eta.render('dockerfile', options));
 
       // Copy all entrypoint scripts
-      await cp(pathToCLIAssets(__dirname, 'entrypoint_scripts'), cluster.path, {
+      await cp(pathToCLIAssets('entrypoint_scripts'), cluster.path, {
          recursive: true
       });
 
       // Copy all setup scripts
-      await cp(
-         pathToCLIAssets(__dirname, 'setup_scripts'),
-         path.join(cluster.path, 'setup_scripts'),
-         {
-            recursive: true
-         }
-      );
+      await cp(pathToCLIAssets('setup_scripts'), path.join(cluster.path, 'setup_scripts'), {
+         recursive: true
+      });
 
       // Generate cluster configs
       await writeFile(
@@ -108,9 +104,6 @@ export async function createCluster(cluster: Cluster, options: ClusterData): Pro
 
       // Create metadata file
       await cluster.writeMetadata({ createdAt: new Date(), lastStarted: null, timesLaunched: 0 });
-
-      // Set the class information
-      cluster.options = options;
 
       return true;
    } catch {

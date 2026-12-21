@@ -21,8 +21,8 @@ import { readClusterInfo, readClusterMetadata, writeClusterMetadata } from './cl
  */
 export default class Cluster {
    public readonly name: string;
-   public options: ClusterData | undefined;
    public readonly path: string;
+   private options: ClusterData | undefined;
 
    /**
     * Creates the cluster class
@@ -69,7 +69,13 @@ export default class Cluster {
     * @returns Whether or not the creation was successful
     */
    async create(options: ClusterData) {
-      return createCluster(this, options);
+      const isCreated = await createCluster(this, options);
+
+      if (isCreated) {
+         this.options = options;
+      }
+
+      return isCreated;
    }
 
    /**
@@ -78,7 +84,13 @@ export default class Cluster {
     * @returns Whether the destroying of the cluster was successful
     */
    async destroy(shouldPreserveFiles = true) {
-      return destroyCluster(this, shouldPreserveFiles);
+      const isDestroyed = await destroyCluster(this, shouldPreserveFiles);
+
+      if (isDestroyed && !shouldPreserveFiles) {
+         this.options = undefined;
+      }
+
+      return isDestroyed;
    }
 
    /**
