@@ -3,7 +3,7 @@ import Table from 'cli-table3';
 import { access, readdir } from 'node:fs/promises';
 
 import { formatFlag, stateFlag } from '../../flags/index.js';
-import Cluster from '../../lib/cluster.js';
+import Cluster from '../../lib/cluster/index.js';
 import { pathToCluster } from '../../lib/paths.js';
 
 export default class InfoAll extends Command {

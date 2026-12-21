@@ -3,7 +3,7 @@ import { Command, ux } from '@oclif/core';
 import { nameArg } from '../../args/index.js';
 import { autostartFlag } from '../../flags/index.js';
 import { checkCluster, checkDocker } from '../../lib/checkers.js';
-import Cluster from '../../lib/cluster.js';
+import Cluster from '../../lib/cluster/index.js';
 import { handleClusterError } from '../../lib/errors.js';
 
 export default class ClusterRecreate extends Command {

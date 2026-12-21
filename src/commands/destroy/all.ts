@@ -5,7 +5,7 @@ import { readdir } from 'node:fs/promises';
 import { preserveFlag } from '../../flags/preserve.js';
 import { checkDocker } from '../../lib/checkers.js';
 import { clusterOptions } from '../../lib/cluster-options.js';
-import Cluster from '../../lib/cluster.js';
+import Cluster from '../../lib/cluster/index.js';
 import { pathToCluster } from '../../lib/paths.js';
 
 export default class DestroyAll extends Command {

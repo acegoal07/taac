@@ -1,6 +1,6 @@
 import { type Command, ux } from '@oclif/core';
 
-import type Cluster from './cluster.js';
+import type Cluster from './cluster/index.js';
 
 import { isDockerUp } from './util.js';
 

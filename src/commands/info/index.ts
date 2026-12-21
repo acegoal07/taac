@@ -4,7 +4,7 @@ import Table from 'cli-table3';
 import { nameArg } from '../../args/index.js';
 import { formatFlag } from '../../flags/index.js';
 import { checkCluster } from '../../lib/checkers.js';
-import Cluster from '../../lib/cluster.js';
+import Cluster from '../../lib/cluster/index.js';
 
 export default class InfoIndex extends Command {
    static override readonly args = { name: nameArg() };

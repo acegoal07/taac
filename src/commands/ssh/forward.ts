@@ -5,7 +5,7 @@ import { Client } from 'ssh2';
 import { nameArg, portArg } from '../../args/index.js';
 import { portFlag, userFlag } from '../../flags/index.js';
 import { checkCluster, checkDocker } from '../../lib/checkers.js';
-import Cluster from '../../lib/cluster.js';
+import Cluster from '../../lib/cluster/index.js';
 
 export default class SshForward extends Command {
    static override readonly args = {

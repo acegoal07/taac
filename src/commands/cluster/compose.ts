@@ -3,8 +3,8 @@ import { Command, ux } from '@oclif/core';
 import { fileArg } from '../../args/index.js';
 import { autostartFlag, dryRunFlag } from '../../flags/index.js';
 import { checkDocker } from '../../lib/checkers.js';
-import { readAndValidateCompose } from '../../lib/cluster-compose-validators.js';
-import Cluster from '../../lib/cluster.js';
+import { readAndValidateCompose } from '../../lib/cluster-compose-loader.js';
+import Cluster from '../../lib/cluster/index.js';
 import { handleClusterError } from '../../lib/errors.js';
 
 export default class ClusterCompose extends Command {

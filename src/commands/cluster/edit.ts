@@ -12,9 +12,9 @@ import {
    portFlag
 } from '../../flags/index.js';
 import { checkCluster, checkDocker } from '../../lib/checkers.js';
-import { type ClusterData } from '../../lib/cluster-data-schemas.js';
 import { clusterOptions } from '../../lib/cluster-options.js';
-import Cluster from '../../lib/cluster.js';
+import Cluster from '../../lib/cluster/index.js';
+import { type ClusterData } from '../../lib/schema/cluster-data.js';
 
 export default class ClusterEdit extends Command {
    static override readonly args = { name: nameArg() };

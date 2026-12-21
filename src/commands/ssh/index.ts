@@ -4,7 +4,7 @@ import { Client, type ClientChannel } from 'ssh2';
 import { nameArg } from '../../args/index.js';
 import { userFlag } from '../../flags/index.js';
 import { checkCluster, checkDocker } from '../../lib/checkers.js';
-import Cluster from '../../lib/cluster.js';
+import Cluster from '../../lib/cluster/index.js';
 
 export default class SshIndex extends Command {
    static override readonly args = { name: nameArg() };

@@ -14,7 +14,7 @@ import {
 } from '../../flags/index.js';
 import { checkDocker } from '../../lib/checkers.js';
 import { clusterOptions } from '../../lib/cluster-options.js';
-import Cluster from '../../lib/cluster.js';
+import Cluster from '../../lib/cluster/index.js';
 import { handleClusterError } from '../../lib/errors.js';
 import { createNodeName } from '../../lib/util.js';
 

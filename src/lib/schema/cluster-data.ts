@@ -1,7 +1,7 @@
 import z from 'zod';
 
-import { clusterOptions } from './cluster-options.js';
-import { createNodeName } from './util.js';
+import { clusterOptions } from '../cluster-options.js';
+import { createNodeName } from '../util.js';
 
 export const userSchema = z
    .object({

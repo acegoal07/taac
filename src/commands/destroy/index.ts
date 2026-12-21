@@ -4,7 +4,7 @@ import { nameArg } from '../../args/index.js';
 import { preserveFlag } from '../../flags/preserve.js';
 import { checkCluster, checkDocker } from '../../lib/checkers.js';
 import { clusterOptions } from '../../lib/cluster-options.js';
-import Cluster from '../../lib/cluster.js';
+import Cluster from '../../lib/cluster/index.js';
 
 export default class DestroyIndex extends Command {
    static override readonly args = { name: nameArg() };

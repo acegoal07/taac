@@ -1,8 +1,8 @@
 import { Command, ux } from '@oclif/core';
 
 import { nameArg } from '../../args/index.js';
-import { type ClusterData } from '../../lib/cluster-data-schemas.js';
-import Cluster from '../../lib/cluster.js';
+import Cluster from '../../lib/cluster/index.js';
+import { type ClusterData } from '../../lib/schema/cluster-data.js';
 
 export default class ClusterDuplicate extends Command {
    static override readonly args = {
