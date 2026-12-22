@@ -12,9 +12,10 @@ import {
    portFlag
 } from '../../flags/index.js';
 import { checkCluster, checkDocker } from '../../lib/checkers.js';
-import { type ClusterData } from '../../lib/cluster-data-schemas.js';
 import { clusterOptions } from '../../lib/cluster-options.js';
-import Cluster from '../../lib/cluster.js';
+import Cluster from '../../lib/cluster/index.js';
+import { handleClusterError } from '../../lib/errors.js';
+import { type ClusterData } from '../../lib/schema/cluster-data.js';
 
 export default class ClusterEdit extends Command {
    static override readonly args = { name: nameArg() };
@@ -50,24 +51,34 @@ export default class ClusterEdit extends Command {
       });
 
       // Get cluster information
-      const clusterData: ClusterData | undefined = cluster.dumpInfo();
+      const clusterData = cluster.dumpInfo();
+      const clusterMetadata = await cluster.readMetadata();
 
       // Make sure there is cluster information
       if (!clusterData) {
          this.error(ux.colorize('red', 'Failed to retrieve cluster information'));
       }
 
-      // Merge new data with old
-      const { nodes: _nodes, ...applicableFlags } = flags;
-
-      const updates = Object.fromEntries(
-         Object.entries(applicableFlags).filter(([, value]) => value !== undefined)
-      ) as Partial<Omit<ClusterData, 'name' | 'nodes'>>;
-
-      // Merge the options
+      // Merge with old settings
       const updatedCluster: ClusterData = {
          ...clusterData,
-         ...updates
+         ...Object.fromEntries(
+            Object.entries(flags)
+               .filter(([, value]) => value !== undefined)
+               .map(([key, value]) => [
+                  key,
+                  Array.isArray(value)
+                     ? [
+                          ...new Set(
+                             (value as unknown[]).filter(
+                                (item): item is string =>
+                                   typeof item === 'string' && item.trim().length > 0
+                             )
+                          )
+                       ]
+                     : value
+               ])
+         )
       };
 
       // Destroy old cluster if data changed
@@ -87,10 +98,16 @@ export default class ClusterEdit extends Command {
 
       try {
          await cp(cluster.path, backupPath, { recursive: true });
-         if (!(await cluster.destroy(false))) {
+         const destroy = await cluster.destroy(false);
+         if (!destroy.success) {
             await rm(backupPath, { force: true, recursive: true });
             ux.action.stop(ux.colorize('red', 'Failed'));
-            this.error(ux.colorize('red', 'Failed to destroy cluster'));
+            this.error(
+               ux.colorize(
+                  'red',
+                  `Failed to destroy cluster:\n${handleClusterError(destroy.error)}`
+               )
+            );
          }
 
          ux.action.stop(ux.colorize('green', 'Successful'));
@@ -101,7 +118,9 @@ export default class ClusterEdit extends Command {
 
       // Create updated cluster
       ux.action.start('Updating cluster with new options');
-      if (await cluster.create(updatedCluster)) {
+      const createdCluster = await cluster.create(updatedCluster);
+      if (createdCluster.success) {
+         await cluster.writeMetadata(clusterMetadata);
          await rm(backupPath, { force: true, recursive: true });
          ux.action.stop(ux.colorize('green', 'Successful'));
          this.log(
@@ -111,7 +130,12 @@ export default class ClusterEdit extends Command {
          await cp(backupPath, cluster.path, { recursive: true });
          await rm(backupPath, { force: true, recursive: true });
          ux.action.stop(ux.colorize('red', 'Failed'));
-         this.error(ux.colorize('red', 'Failed to update cluster with new options'));
+         this.error(
+            ux.colorize(
+               'red',
+               `Failed to update cluster with new options:\n${handleClusterError(createdCluster.error)}`
+            )
+         );
       }
    }
 }

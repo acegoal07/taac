@@ -3,7 +3,7 @@ import { Command, ux } from '@oclif/core';
 import { nameArg } from '../../args/index.js';
 import { autostartFlag } from '../../flags/index.js';
 import { checkCluster, checkDocker } from '../../lib/checkers.js';
-import Cluster from '../../lib/cluster.js';
+import Cluster from '../../lib/cluster/index.js';
 import { handleClusterError } from '../../lib/errors.js';
 
 export default class ClusterRecreate extends Command {
@@ -26,27 +26,35 @@ export default class ClusterRecreate extends Command {
       await checkCluster(this, cluster);
 
       // The dumped cluster information
-      const clusterInformation = cluster.dumpInfo();
+      const clusterData = cluster.dumpInfo();
+      const clusterMetadata = await cluster.readMetadata();
 
       // Make sure some information exists
-      if (!clusterInformation) {
-         this.error('\nUnable to retrieve the information about the cluster');
+      if (!clusterData) {
+         this.error('Unable to retrieve the information about the cluster');
       }
 
       // Destroy and delete cluster
       ux.action.start(`Deleting the old cluster files`);
-      if (await cluster.destroy(false)) {
+      const destroyedCluster = await cluster.destroy(false);
+      if (destroyedCluster.success) {
          ux.action.stop(ux.colorize('green', 'Successful'));
       } else {
          ux.action.stop(ux.colorize('red', 'Failed'));
-         this.error(`\nFailed to remove ${args.name} cluster files\n`);
+         this.error(
+            `Failed to remove ${args.name} cluster files:\n${handleClusterError(destroyedCluster.error)}`
+         );
       }
 
       // Create spinner
       ux.action.start('Creating cluster');
 
       // Create cluster
-      if (await cluster.create(clusterInformation)) {
+      const createdCluster = await cluster.create(clusterData);
+      if (createdCluster.success) {
+         // Restore metadata
+         await cluster.writeMetadata(clusterMetadata);
+
          // Success spinner
          ux.action.stop(ux.colorize('green', 'successful'));
 
@@ -96,20 +104,27 @@ export default class ClusterRecreate extends Command {
                );
             })
             .catch(async (error: unknown) => {
-               await cluster.stop();
+               try {
+                  await cluster.stop();
+               } catch {}
 
                ux.action.stop(ux.colorize('red', 'Failed'));
 
                this.error(
                   ux.colorize(
                      'red',
-                     `\nAn error occurred while starting the cluster:\n${handleClusterError(error)}`
+                     `An error occurred while starting the cluster:\n${handleClusterError(error)}`
                   )
                );
             });
       } else {
          ux.action.stop(ux.colorize('red', 'Failed'));
-         this.error(ux.colorize('red', 'Failed to create a cluster'));
+         this.error(
+            ux.colorize(
+               'red',
+               `Failed to create a cluster:\n${handleClusterError(createdCluster.error)}`
+            )
+         );
       }
    }
 }

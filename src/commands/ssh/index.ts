@@ -1,14 +1,14 @@
 import { Command, ux } from '@oclif/core';
-import { Client } from 'ssh2';
+import { Client, type ClientChannel } from 'ssh2';
 
 import { nameArg } from '../../args/index.js';
 import { userFlag } from '../../flags/index.js';
 import { checkCluster, checkDocker } from '../../lib/checkers.js';
-import Cluster from '../../lib/cluster.js';
+import Cluster from '../../lib/cluster/index.js';
 
 export default class SshIndex extends Command {
    static override readonly args = { name: nameArg() };
-   static override readonly description = 'SSH into a running taac clusters';
+   static override readonly description = 'SSH into a running taac cluster';
    static override readonly flags = {
       user: userFlag()
    };
@@ -43,44 +43,68 @@ export default class SshIndex extends Command {
          }
       }
 
-      // Get SHH client
+      // Get SSH client
       const conn = new Client();
+
+      // Keep up-to-date with the terminal size so the remote shell can be resized alongside it
+      const updatePtySize = (stream: ClientChannel) => {
+         const resize = () => {
+            const { columns, rows } = process.stdout;
+            if (columns !== undefined && rows !== undefined) {
+               stream.setWindow(rows, columns, 0, 0);
+            }
+         };
+
+         resize();
+         process.stdout.on('resize', resize);
+         return () => {
+            process.stdout.off('resize', resize);
+         };
+      };
 
       // Handle SSH client
       await new Promise<void>((resolve, reject) => {
          conn.on('ready', () => {
-            conn.shell((err, stream) => {
-               if (err) {
-                  reject(err);
-                  return;
+            conn.shell(
+               {
+                  cols: process.stdout.columns ?? 80,
+                  rows: process.stdout.rows ?? 24
+               },
+               (err, stream) => {
+                  if (err) {
+                     reject(err);
+                     return;
+                  }
+
+                  stream.once('close', updatePtySize(stream));
+
+                  stream.on('data', (data: Uint8Array) => {
+                     process.stdout.write(data);
+                  });
+
+                  process.stdin.on('data', (data: Uint8Array) => {
+                     stream.write(data);
+                  });
+
+                  process.stdin.setRawMode?.(true);
+                  process.stdin.resume();
+
+                  process.stdin.on('end', () => {
+                     stream.end();
+                     conn.end();
+                  });
+
+                  stream.on('close', () => {
+                     process.stdin.setRawMode?.(false);
+                     process.stdin.pause();
+                     conn.end();
+
+                     resolve();
+                  });
+
+                  stream.on('error', reject);
                }
-
-               stream.on('data', (data: Uint8Array) => {
-                  process.stdout.write(data);
-               });
-
-               process.stdin.on('data', (data: Uint8Array) => {
-                  stream.write(data);
-               });
-
-               process.stdin.setRawMode?.(true);
-               process.stdin.resume();
-
-               process.stdin.on('end', () => {
-                  stream.end();
-                  conn.end();
-               });
-
-               stream.on('close', () => {
-                  process.stdin.setRawMode?.(false);
-                  process.stdin.pause();
-                  conn.end();
-
-                  resolve();
-               });
-
-               stream.on('error', reject);
-            });
+            );
          });
 
          // Handle SSH errors

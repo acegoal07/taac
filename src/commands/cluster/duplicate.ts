@@ -1,8 +1,9 @@
 import { Command, ux } from '@oclif/core';
 
 import { nameArg } from '../../args/index.js';
-import { type ClusterData } from '../../lib/cluster-data-schemas.js';
-import Cluster from '../../lib/cluster.js';
+import Cluster from '../../lib/cluster/index.js';
+import { handleClusterError } from '../../lib/errors.js';
+import { type ClusterData } from '../../lib/schema/cluster-data.js';
 
 export default class ClusterDuplicate extends Command {
    static override readonly args = {
@@ -25,13 +26,13 @@ export default class ClusterDuplicate extends Command {
 
       // Make sure the target cluster exists
       if (!targetCluster.exists()) {
-         this.error(ux.colorize('red', 'The targeted cluster doesnt exist'));
+         this.error(ux.colorize('red', "The targeted cluster doesn't exist"));
       }
 
       // Get the destination cluster
       const destinationCluster = new Cluster(args.destination);
 
-      // Make sure the destination doesnt already exist
+      // Make sure the destination doesn't already exist
       if (destinationCluster.exists()) {
          this.error(ux.colorize('red', 'The destination cluster already exists'));
       }
@@ -49,7 +50,11 @@ export default class ClusterDuplicate extends Command {
       }
 
       // Create cluster
-      if (await destinationCluster.create({ ...clusterData, name: destinationCluster.name })) {
+      const createdCluster = await destinationCluster.create({
+         ...clusterData,
+         name: destinationCluster.name
+      });
+      if (createdCluster.success) {
          // Success spinner
          ux.action.stop(ux.colorize('green', 'successful'));
 
@@ -62,7 +67,12 @@ export default class ClusterDuplicate extends Command {
          );
       } else {
          ux.action.stop(ux.colorize('red', 'Failed'));
-         this.error(ux.colorize('red', 'Failed to create a cluster'));
+         this.error(
+            ux.colorize(
+               'red',
+               `Failed to create a cluster:\n${handleClusterError(createdCluster.error)}`
+            )
+         );
       }
    }
 }

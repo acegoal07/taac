@@ -2,7 +2,8 @@ import { Command, ux } from '@oclif/core';
 
 import { nameArg } from '../../args/index.js';
 import { checkCluster, checkDocker } from '../../lib/checkers.js';
-import Cluster from '../../lib/cluster.js';
+import Cluster from '../../lib/cluster/index.js';
+import { handleClusterError } from '../../lib/errors.js';
 
 export default class ClusterStop extends Command {
    static override readonly args = { name: nameArg() };
@@ -35,7 +36,7 @@ export default class ClusterStop extends Command {
             this.error(
                ux.colorize(
                   'red',
-                  `\nAn error occurred while stopping the cluster:\n${error instanceof Error ? error.message : String(error)}`
+                  `An error occurred while stopping the cluster:\n${handleClusterError(error)}`
                )
             );
          });

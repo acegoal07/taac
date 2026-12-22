@@ -44,6 +44,12 @@ export const clusterOptions = {
       default: {
          default: false
       },
+      defaultRunTime: {
+         pattern: /^(?:\d+(?:-\d+)?(?::\d{1,2}){0,2}|UNLIMITED|INFINITE)$/iv
+      },
+      maxRunTime: {
+         pattern: /^(?:\d+(?:-\d+)?(?::\d{1,2}){0,2}|UNLIMITED|INFINITE)$/iv
+      },
       name: {
          default: 'debug',
          max: 25,

@@ -2,7 +2,7 @@ import { Command, ux } from '@oclif/core';
 
 import { nameArg } from '../../args/index.js';
 import { checkCluster, checkDocker } from '../../lib/checkers.js';
-import Cluster from '../../lib/cluster.js';
+import Cluster from '../../lib/cluster/index.js';
 import { handleClusterError } from '../../lib/errors.js';
 
 export default class ClusterStart extends Command {
@@ -49,14 +49,16 @@ export default class ClusterStart extends Command {
             );
          })
          .catch(async (error: unknown) => {
-            await cluster.stop();
+            try {
+               await cluster.stop();
+            } catch {}
 
             ux.action.stop(ux.colorize('red', 'Failed'));
 
             this.error(
                ux.colorize(
                   'red',
-                  `\nAn error occurred while starting the cluster:\n${handleClusterError(error)}`
+                  `An error occurred while starting the cluster:\n${handleClusterError(error)}`
                )
             );
          });

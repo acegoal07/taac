@@ -5,13 +5,13 @@ import { Client } from 'ssh2';
 import { nameArg, portArg } from '../../args/index.js';
 import { portFlag, userFlag } from '../../flags/index.js';
 import { checkCluster, checkDocker } from '../../lib/checkers.js';
-import Cluster from '../../lib/cluster.js';
+import Cluster from '../../lib/cluster/index.js';
 
 export default class SshForward extends Command {
    static override readonly args = {
       name: nameArg(),
       port: portArg({
-         description: 'The port number forwarded from the cluster ',
+         description: 'The port number forwarded from the cluster',
          max: 65_535,
          min: 1
       })
@@ -57,7 +57,7 @@ export default class SshForward extends Command {
          }
       }
 
-      // Get SHH client
+      // Get SSH client
       const conn = new Client();
 
       // Handle port forwarding

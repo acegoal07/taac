@@ -3,7 +3,7 @@ import { upOne } from 'docker-compose';
 
 import { nameArg } from '../../args/index.js';
 import { checkCluster, checkDocker } from '../../lib/checkers.js';
-import Cluster from '../../lib/cluster.js';
+import Cluster from '../../lib/cluster/index.js';
 import { handleClusterError } from '../../lib/errors.js';
 
 export default class NodeStart extends Command {
@@ -33,7 +33,7 @@ export default class NodeStart extends Command {
       // Check if the node exists
       if (!(await cluster.nodeExists(args.node))) {
          ux.action.stop(ux.colorize('red', 'Failed'));
-         this.error(ux.colorize('red', `Could not find the node: ${args.node}`));
+         this.error(ux.colorize('red', `Could not find the node ${args.node}`));
       }
 
       // Check if the node is up

@@ -2,8 +2,9 @@ import { Command, ux } from '@oclif/core';
 
 import { fileArg } from '../../args/index.js';
 import { autostartFlag, dryRunFlag } from '../../flags/index.js';
-import Cluster from '../../lib/cluster.js';
-import { readAndValidateCompose, validateClusterData } from '../../lib/compose-validators.js';
+import { checkDocker } from '../../lib/checkers.js';
+import { readAndValidateCompose } from '../../lib/cluster-compose-loader.js';
+import Cluster from '../../lib/cluster/index.js';
 import { handleClusterError } from '../../lib/errors.js';
 
 export default class ClusterCompose extends Command {
@@ -24,35 +25,21 @@ export default class ClusterCompose extends Command {
 
       const clusterData = await readAndValidateCompose(args.file).catch((error: unknown) => {
          ux.action.stop(ux.colorize('red', 'error'));
-         if (error instanceof Error) {
-            this.error(ux.colorize('red', error.message));
-         } else {
-            this.error(ux.colorize('red', 'An unknown error occurred'));
-         }
+         this.error(ux.colorize('red', `An error has occurred:\n${handleClusterError(error)}`));
       });
-
-      // Make sure the cluster data is valid
-      const valid = validateClusterData(clusterData);
-
-      if (!valid.valid) {
-         ux.action.stop(ux.colorize('red', 'error'));
-         this.error(ux.colorize('red', valid.reason ?? 'Unknown error'));
-      }
 
       ux.action.stop(ux.colorize('green', 'successful'));
 
       // If dry run is enabled stop early and show the user how to use
       if (flags.dryrun) {
-         const newCommand = this.argv
-            .filter((value) => value !== '--dryrun' && value !== '-D')
-            .join(' ');
          this.log(
             ux.colorize(
                'green',
-               `\nCluster configuration valid\n\nTo create this cluster run:\ntaac cluster:compose ${newCommand}\n`
+               `\nCluster configuration valid\n\nTo create this cluster run:\ntaac ${['cluster:compose', args.file, ...(flags.autostart ? ['-a'] : [])].join(' ')}\n`
             )
          );
-         this.exit();
+
+         this.exit(0);
       }
 
       // Create the cluster
@@ -67,7 +54,8 @@ export default class ClusterCompose extends Command {
       }
 
       // Create cluster
-      if (await cluster.create(clusterData)) {
+      const createdCluster = await cluster.create(clusterData);
+      if (createdCluster.success) {
          // Success spinner
          ux.action.stop(ux.colorize('green', 'successful'));
 
@@ -90,6 +78,9 @@ export default class ClusterCompose extends Command {
 
             this.exit(0);
          }
+
+         // Check whether docker is running
+         await checkDocker(this);
 
          // Start the cluster if autostart is enabled
          ux.action.start(`Starting ${cluster.name}`);
@@ -117,20 +108,27 @@ export default class ClusterCompose extends Command {
                );
             })
             .catch(async (error: unknown) => {
-               await cluster.stop();
+               try {
+                  await cluster.stop();
+               } catch {}
 
                ux.action.stop(ux.colorize('red', 'Failed'));
 
                this.error(
                   ux.colorize(
                      'red',
-                     `\nAn error occurred while starting the cluster:\n${handleClusterError(error)}`
+                     `An error occurred while starting the cluster:\n${handleClusterError(error)}`
                   )
                );
             });
       } else {
          ux.action.stop(ux.colorize('red', 'Failed'));
-         this.error(ux.colorize('red', 'Failed to create a cluster'));
+         this.error(
+            ux.colorize(
+               'red',
+               `Failed to create a cluster:\n${handleClusterError(createdCluster.error)}`
+            )
+         );
       }
    }
 }

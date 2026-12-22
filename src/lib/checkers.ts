@@ -1,6 +1,6 @@
 import { type Command, ux } from '@oclif/core';
 
-import type Cluster from './cluster.js';
+import type Cluster from './cluster/index.js';
 
 import { isDockerUp } from './util.js';
 
@@ -42,7 +42,7 @@ export async function checkCluster(
    // Check that a cluster exists
    if (!cluster.exists()) {
       ux.action.stop(ux.colorize('yellow', 'Not Found'));
-      context.error(ux.colorize('yellow', 'No cluster exists with that name'));
+      context.error(ux.colorize('yellow', 'No cluster exists with that name\n'));
    }
 
    // Check the state of the cluster
@@ -56,10 +56,10 @@ export async function checkCluster(
                'red',
                options.stateMessage ??
                   (isUp
-                     ? 'The cluster is already running'
+                     ? 'The cluster is already running\n'
                      : options.scope === 'controller'
-                       ? "The cluster's controller isn't running"
-                       : "The cluster isn't running")
+                       ? "The cluster's controller isn't running\n"
+                       : "The cluster isn't running\n")
             )
          );
       }

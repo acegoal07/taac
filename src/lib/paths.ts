@@ -2,13 +2,12 @@ import envPaths from 'env-paths';
 import path from 'node:path';
 
 /**
- * Gets the path to the CLI tools assets
- * @param dir The directory in which to start from
+ * Gets the path to the CLI tools' assets
  * @param destination The additional layers for the end of the path
  * @returns The completed path
  */
-export function pathToCLIAssets(dir: string, ...destination: string[]): string {
-   return path.join(dir, '../assets', ...destination);
+export function pathToCLIAssets(...destination: string[]): string {
+   return path.join(__dirname, '../assets', ...destination);
 }
 
 /**

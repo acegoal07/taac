@@ -4,7 +4,8 @@ import { nameArg } from '../../args/index.js';
 import { preserveFlag } from '../../flags/preserve.js';
 import { checkCluster, checkDocker } from '../../lib/checkers.js';
 import { clusterOptions } from '../../lib/cluster-options.js';
-import Cluster from '../../lib/cluster.js';
+import Cluster from '../../lib/cluster/index.js';
+import { handleClusterError } from '../../lib/errors.js';
 
 export default class DestroyIndex extends Command {
    static override readonly args = { name: nameArg() };
@@ -29,12 +30,15 @@ export default class DestroyIndex extends Command {
 
       // Destroy and delete cluster
       ux.action.start(`Destroying ${cluster.name}${flags.preserve ? '' : ' and its files'}`);
-      if (await cluster.destroy(flags.preserve)) {
+      const destroyedCluster = await cluster.destroy(flags.preserve);
+      if (destroyedCluster.success) {
          ux.action.stop(ux.colorize('green', 'Successful'));
          this.log(`\nSuccessfully destroyed ${cluster.name}\n`);
       } else {
          ux.action.stop(ux.colorize('red', 'Failed'));
-         this.error(`\nFailed to destroy ${cluster.name}\n`);
+         this.error(
+            `Failed to destroy ${cluster.name}:\n${handleClusterError(destroyedCluster.error)}`
+         );
       }
    }
 }

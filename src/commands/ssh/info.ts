@@ -3,7 +3,7 @@ import { Command, ux } from '@oclif/core';
 import { nameArg } from '../../args/index.js';
 import { userFlag } from '../../flags/index.js';
 import { checkCluster } from '../../lib/checkers.js';
-import Cluster from '../../lib/cluster.js';
+import Cluster from '../../lib/cluster/index.js';
 
 export default class SshInfo extends Command {
    static override readonly args = { name: nameArg() };

@@ -1,12 +1,11 @@
 import { Command, ux } from '@oclif/core';
-import { existsSync, statSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { readdir } from 'node:fs/promises';
-import path from 'node:path';
 
 import { preserveFlag } from '../../flags/preserve.js';
 import { checkDocker } from '../../lib/checkers.js';
 import { clusterOptions } from '../../lib/cluster-options.js';
-import Cluster from '../../lib/cluster.js';
+import Cluster from '../../lib/cluster/index.js';
 import { pathToCluster } from '../../lib/paths.js';
 
 export default class DestroyAll extends Command {
@@ -36,19 +35,25 @@ export default class DestroyAll extends Command {
       }
 
       // Read the clusters dir and filter out non folders
-      const clusters = (await readdir(clustersDir))
-         .map((cluster) => path.join(clustersDir, cluster))
-         .filter((cluster) => statSync(cluster).isDirectory())
-         .map((cluster) => path.basename(cluster));
+      const clusters = (await readdir(clustersDir, { withFileTypes: true }))
+         .filter((entry) => entry.isDirectory())
+         .map((entry) => new Cluster(entry.name))
+         .filter((cluster) => cluster.exists());
 
       ux.action.stop(ux.colorize('green', 'Complete'));
+
+      // If there is no clusters to delete exit out
+      if (clusters.length === 0) {
+         this.log(ux.colorize('yellow', '\nNo clusters exist\n'));
+         return this.exit(0);
+      }
 
       // Handle deleting the containers and removing their files
       ux.action.start('Removing clusters');
       await Promise.all(
-         clusters.map(async (name) => ({
-            deleted: await new Cluster(name).destroy(flags.preserve),
-            name
+         clusters.map(async (cluster) => ({
+            deleted: (await cluster.destroy(flags.preserve)).success,
+            name: cluster.name
          }))
       ).then((results) => {
          const failed = results.filter((result) => !result.deleted);
@@ -59,7 +64,7 @@ export default class DestroyAll extends Command {
             this.error(
                ux.colorize(
                   'red',
-                  `Removed ${succeeded} ${succeeded === 1 ? 'cluster' : 'clusters'}, failed to remove:\n${failed.map((result) => result.name).join(', ')}\n`
+                  `Removed ${succeeded} ${succeeded === 1 ? 'cluster' : 'clusters'}, failed to remove:\n${failed.map((result) => result.name).join(', ')}`
                )
             );
          }

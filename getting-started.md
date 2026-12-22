@@ -4,8 +4,8 @@ A brief guide to the features of taac.
 
 ## Installation
 
-Ensure you have `node ^24` as well as docker with the compose feature.
-Make sure the docker service is running as well.
+Ensure you have `Node.js 24 or higher` as well as Docker with Docker Compose.
+Make sure the Docker service is running as well.
 
 run:
 
@@ -59,7 +59,7 @@ To launch your cluster, run:
 taac cluster:start my-cluster
 ```
 
-Be aware that if this is the first cluster you've launched, it may take a few minutes to build slurm.
+Be aware that launching your first cluster may take a few minutes while Slurm is built.
 
 Once your cluster has launched, you can connect to it by running:
 
@@ -67,7 +67,7 @@ Once your cluster has launched, you can connect to it by running:
 taac ssh my-cluster
 ```
 
-This will take you to the login node, where you will have an account with slurm set up for you, with `sinfo`, `squeue`, and `srun` all being available to run.
+This will take you to the login node, where you will have an account with Slurm set up for you, with `sinfo`, `squeue`, and `srun` all being available to run.
 
 If you would like to see the files that are being used to run the cluster, look at the `info` command and go to the path it shows.
 
@@ -125,11 +125,11 @@ and run:
 taac cluster:compose ./complex-cluster.yaml
 ```
 
-This will create a 3 node cluster, with 2 normal compute node and one gpu node.
-(Note: This isn't a real gpu node, it's just pretending)
+This will create a 3 node cluster, with 2 normal compute nodes and one GPU node.
+(Note: This isn't a real GPU node, it's just pretending)
 It will also have an accounting database that will let you use `sacct`.
 
-Be careful when running this cluster, as it involves a fair few docker containers and can eat up memory.
+Be careful when running this cluster, as it involves a fair number of Docker containers and can eat up memory.
 Make sure you have the resources needed before running it.
 
 ## Exporting a Cluster
@@ -142,7 +142,7 @@ taac cluster:export my-cluster
 
 ## Port Forwarding
 
-If you have a service running on your cluster and you want to be able to access it from outside the docker environment, you'll have to tunnel the connection through ssh.
+If you have a service running on your cluster and you want to be able to access it from outside the Docker environment, you'll have to tunnel the connection through ssh.
 To demonstrate this, log into your cluster and run:
 
 ```sh

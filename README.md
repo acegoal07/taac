@@ -23,12 +23,13 @@
 ---
 
 [View on NPM](https://www.npmjs.com/package/@acegoal07/taac)
+| [Getting Started](./getting-started.md)
 
 ---
 
 </div>
 
-taac is a CLI tool that allows users to create test clusters using docker. It offers the ability to customise the clusters, manage the created clusters, and access them all from within the CLI.
+taac is a CLI tool that allows users to create test clusters using Docker. It offers the ability to customise the clusters, manage the created clusters, and access them all from within the CLI.
 
 ## Requirements:
 
@@ -49,33 +50,84 @@ npm i -g @acegoal07/taac
 ## Cluster Compose:
 
 For more complex cluster specifications, use `cluster:compose`. This takes in a YAML file, and creates a cluster from it.
-The following is the structure of the compose file:
+
+The following is the structure of the compose file with example values:
 
 cluster-compose.yaml
 
 ```yaml
 name: compose-test
 nodes:
-   - prefix: node
-     count: 1
-     cpus: 1
-     memory: 1024
+  - prefix: node
+    count: 1
+    cpus: 1
+    memory: 1024
 partitions:
-   - name: debug
-     default: false
-     nodes:
-        - node01
+  - name: debug
+    default: true
+    nodes:
+      - node01
+    maxRuntime: "10:00:00"
+    defaultRuntime: "1:00:00"
 users:
-   - username: dev
-     sudo: true
-   - username: user
-     sudo: false
+  - username: dev
+    sudo: true
+  - username: user
+    sudo: false
 database: false
 commands: []
 packages: []
 module: lmod
 port: 2200
 ```
+
+### Compose file fields
+
+#### Top level (Cluster)
+
+| Field | Required | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `name` | Yes | string | - | Name of the cluster. Max 25 characters, lowercase letters/numbers with `-` and `_` after the first character (`^[a-z0-9][a-z0-9_-]*$`). |
+| `nodes` | No | list | `[{ prefix: node }]` | List of node groups to create, see [Node group](#node-group). If omitted a single node group with the default prefix is used. |
+| `partitions` | Yes | list | - | At least one partition, see [Partition](#partition). Partition nodes must match the generated node names and every node must be in a partition. |
+| `users` | No | list | `[{ username: dev, sudo: true }]` | List of users to create, see [User](#user). If omitted a single sudo `dev` user is created. When provided, at least one must have `sudo: true` and usernames must be unique. |
+| `database` | No | boolean | `false` | Whether a database should be setup for the cluster (required for accounting). |
+| `commands` | No | list | `[]` | Additional commands to run during the creation of the cluster. |
+| `packages` | No | list | `[]` | List of packages to install when setting up the cluster. |
+| `module` | No | enum | `lmod` | Module loader to use in the cluster, either `em` or `lmod`. |
+| `port` | No | int | `2200` | Port used for SSH into the login node, must be between 2200 and 2300. |
+
+#### Node group
+
+Each entry in `nodes` defines a group of nodes with a shared prefix.
+
+| Field | Required | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `prefix` | Yes | string | - | Prefix for the node names, numbered nodes are created as `<prefix><nn>`. Max 25 characters, lowercase letters/numbers with `-` and `_` after the first character. |
+| `count` | No | int | `1` | How many nodes to create in this group, between 1 and 99. |
+| `cpus` | No | int | `1` | CPUs given to each node in the group, minimum 1. |
+| `memory` | No | int | `1024` | Memory (MB) given to each node in the group, minimum 1024. |
+
+#### Partition
+
+Each entry in `partitions` defines a single Slurm partition.
+
+| Field | Required | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `name` | Yes | string | - | Partition name. Max 25 characters, lowercase letters/numbers with `-` and `_` after the first character. |
+| `nodes` | Yes | list | - | At least one node name to include in the partition. |
+| `default` | No | boolean | `false` | Whether this is the partition jobs are submitted to by default. |
+| `maxRuntime` | No | string | *(null)* | Partition specific maximum runtime limit, same formats as the cluster level `maxRuntime`. |
+| `defaultRuntime` | No | string | *(null)* | Partition specific default runtime, same formats as the cluster level `defaultRuntime`. |
+
+#### User
+
+Each entry in `users` defines a cluster user.
+
+| Field | Required | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `username` | Yes | string | - | Username of the user. Max 25 characters, lowercase letters/numbers only. |
+| `sudo` | No | boolean | `false` | Whether the user has sudo access. At least one user in the cluster must have `sudo: true`. |
 
 ## Usage:
 
@@ -85,7 +137,7 @@ $ npm install -g @acegoal07/taac
 $ taac COMMAND
 running command...
 $ taac (--version)
-@acegoal07/taac/1.1.8 linux-x64 node-v24.22.3
+@acegoal07/taac/1.1.8 linux-x64 node-v24.24.0
 $ taac --help [COMMAND]
 USAGE
   $ taac COMMAND
@@ -162,7 +214,7 @@ ARGUMENTS
 
 FLAGS
   -D, --dryrun     If the command should be run as a dry run
-  -a, --autostart  whether to autostart the cluster
+  -a, --autostart  Whether to autostart the cluster
 
 DESCRIPTION
   Creates a cluster using the compose file provided
@@ -170,19 +222,19 @@ DESCRIPTION
 
 ## `taac cluster:create`
 
-Creates a clusters using the flags provided
+Creates a cluster using the flags provided
 
 ```
 USAGE
-  $ taac cluster:create [-a] [-f <value>...] [-c <value>] [-d] [-m <value>] [-l em|lmod] [-n <value>] [-k <value>]
+  $ taac cluster:create [-a] [-b <value>...] [-c <value>] [-d] [-m <value>] [-l em|lmod] [-n <value>] [-k <value>]
     [-e <value>...] [-p <value>]
 
 FLAGS
-  -a, --autostart            whether to autostart the cluster
+  -a, --autostart            Whether to autostart the cluster
+  -b, --commands=<value>...  [default: ] Additional commands to run during the creation of the cluster
   -c, --cpus=<value>         [default: 1] How many CPUs to give each node
   -d, --[no-]database        Whether or not a database should be setup for the cluster
-  -e, --packages=<value>...  [default: ] A command separated list of packages to install when setting up the cluster
-  -f, --commands=<value>...  [default: ] Additional commands to run during the creation of the cluster
+  -e, --packages=<value>...  [default: ] A comma-separated list of packages to install when setting up the cluster
   -k, --nodes=<value>        [default: 1] How many nodes to give to the cluster
   -l, --module=<option>      [default: lmod] The module loader type to use in the cluster
                              <options: em|lmod>
@@ -191,7 +243,7 @@ FLAGS
   -p, --port=<value>         [default: 2200] Which port to use for the SSH
 
 DESCRIPTION
-  Creates a clusters using the flags provided
+  Creates a cluster using the flags provided
 ```
 
 ## `taac cluster:duplicate TARGET DESTINATION`
@@ -216,15 +268,15 @@ Edits a taac cluster
 
 ```
 USAGE
-  $ taac cluster:edit NAME [-f <value>...] [-d] [-l em|lmod] [-e <value>...] [-p <value>]
+  $ taac cluster:edit NAME [-b <value>...] [-d] [-l em|lmod] [-e <value>...] [-p <value>]
 
 ARGUMENTS
   NAME  The name of the cluster
 
 FLAGS
+  -b, --commands=<value>...  Additional commands to run during the creation of the cluster
   -d, --[no-]database        Whether or not a database should be setup for the cluster
-  -e, --packages=<value>...  A command separated list of packages to install when setting up the cluster
-  -f, --commands=<value>...  Additional commands to run during the creation of the cluster
+  -e, --packages=<value>...  A comma-separated list of packages to install when setting up the cluster
   -l, --module=<option>      The module loader type to use in the cluster
                              <options: em|lmod>
   -p, --port=<value>         Which port to use for the SSH
@@ -235,7 +287,7 @@ DESCRIPTION
 
 ## `taac cluster:exec NAME COMMAND`
 
-Execute a command on the clusters login node
+Execute a command on the cluster's login node
 
 ```
 USAGE
@@ -246,7 +298,7 @@ ARGUMENTS
   COMMAND  The command to execute
 
 DESCRIPTION
-  Execute a command on the clusters login node
+  Execute a command on the cluster's login node
 ```
 
 ## `taac cluster:export NAME`
@@ -282,7 +334,7 @@ ARGUMENTS
   NAME  The name of the cluster
 
 FLAGS
-  -a, --autostart  whether to autostart the cluster
+  -a, --autostart  Whether to autostart the cluster
 
 DESCRIPTION
   Completely recreates the files for the cluster
@@ -386,7 +438,7 @@ DESCRIPTION
 
 ## `taac info NAME`
 
-Get's info about a taac cluster
+Gets info about a taac cluster
 
 ```
 USAGE
@@ -400,7 +452,7 @@ FLAGS
                          <options: table|json|list>
 
 DESCRIPTION
-  Get's info about a taac cluster
+  Gets info about a taac cluster
 ```
 
 ## `taac info:all`
@@ -487,7 +539,7 @@ DESCRIPTION
 
 ## `taac ssh NAME`
 
-SSH into a running taac clusters
+SSH into a running taac cluster
 
 ```
 USAGE
@@ -500,7 +552,7 @@ FLAGS
   -u, --user=<value>  The username of the user to use
 
 DESCRIPTION
-  SSH into a running taac clusters
+  SSH into a running taac cluster
 ```
 
 ## `taac ssh:forward NAME PORT`
