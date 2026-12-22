@@ -25,7 +25,7 @@ export default class ClusterCompose extends Command {
 
       const clusterData = await readAndValidateCompose(args.file).catch((error: unknown) => {
          ux.action.stop(ux.colorize('red', 'error'));
-         this.error(ux.colorize('red', `An error has occurred:\n${handleClusterError(error)}\n`));
+         this.error(ux.colorize('red', `An error has occurred:\n${handleClusterError(error)}`));
       });
 
       ux.action.stop(ux.colorize('green', 'successful'));
@@ -50,7 +50,7 @@ export default class ClusterCompose extends Command {
 
       // Check if the cluster already exists
       if (cluster.exists()) {
-         this.error(ux.colorize('red', 'A cluster with that name already exists\n'));
+         this.error(ux.colorize('red', 'A cluster with that name already exists'));
       }
 
       // Create cluster
@@ -117,7 +117,7 @@ export default class ClusterCompose extends Command {
                this.error(
                   ux.colorize(
                      'red',
-                     `An error occurred while starting the cluster:\n${handleClusterError(error)}\n`
+                     `An error occurred while starting the cluster:\n${handleClusterError(error)}`
                   )
                );
             });
@@ -126,7 +126,7 @@ export default class ClusterCompose extends Command {
          this.error(
             ux.colorize(
                'red',
-               `Failed to create a cluster:\n${handleClusterError(createdCluster.error)}\n`
+               `Failed to create a cluster:\n${handleClusterError(createdCluster.error)}`
             )
          );
       }

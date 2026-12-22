@@ -33,13 +33,13 @@ export default class NodeStart extends Command {
       // Check if the node exists
       if (!(await cluster.nodeExists(args.node))) {
          ux.action.stop(ux.colorize('red', 'Failed'));
-         this.error(ux.colorize('red', `Could not find the node: ${args.node}\n`));
+         this.error(ux.colorize('red', `Could not find the node ${args.node}`));
       }
 
       // Check if the node is up
       if ((await cluster.nodeStatus(args.node)) === 'up') {
          ux.action.stop(ux.colorize('red', 'Failed'));
-         this.error(ux.colorize('red', `Node ${args.node} is already running\n`));
+         this.error(ux.colorize('red', `Node ${args.node} is already running`));
       }
 
       ux.action.stop(ux.colorize('green', 'Successful'));
@@ -52,7 +52,7 @@ export default class NodeStart extends Command {
       } catch (error) {
          ux.action.stop(ux.colorize('red', 'Failed'));
          this.error(
-            ux.colorize('red', `Failed to start the node container\n${handleClusterError(error)}\n`)
+            ux.colorize('red', `Failed to start the node container\n${handleClusterError(error)}`)
          );
       }
 
@@ -67,7 +67,7 @@ export default class NodeStart extends Command {
          const message = handleClusterError(error);
          if (!message.includes('Invalid node state transition')) {
             ux.action.stop(ux.colorize('red', 'Failed'));
-            this.error(ux.colorize('red', `Failed to resume node\n${message}\n`));
+            this.error(ux.colorize('red', `Failed to resume node\n${message}`));
          }
       }
 

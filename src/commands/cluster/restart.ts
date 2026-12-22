@@ -38,7 +38,7 @@ export default class ClusterRestart extends Command {
             this.error(
                ux.colorize(
                   'red',
-                  `An error occurred while stopping the cluster:\n${handleClusterError(error)}\n`
+                  `An error occurred while stopping the cluster:\n${handleClusterError(error)}`
                )
             );
          });
@@ -70,7 +70,7 @@ export default class ClusterRestart extends Command {
             this.error(
                ux.colorize(
                   'red',
-                  `An error occurred while starting the cluster:\n${handleClusterError(error)}\n`
+                  `An error occurred while starting the cluster:\n${handleClusterError(error)}`
                )
             );
          });

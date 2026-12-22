@@ -28,10 +28,10 @@ export default class SshInfo extends Command {
       if (!connectionInfo) {
          if (flags.user) {
             this.error(
-               ux.colorize('red', `No user with the username ${flags.user} exists on the cluster\n`)
+               ux.colorize('red', `No user with the username ${flags.user} exists on the cluster`)
             );
          } else {
-            this.error(ux.colorize('red', `No user could be found from the cluster\n`));
+            this.error(ux.colorize('red', `No user could be found from the cluster`));
          }
       }
 

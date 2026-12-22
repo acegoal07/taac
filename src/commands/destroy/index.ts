@@ -37,7 +37,7 @@ export default class DestroyIndex extends Command {
       } else {
          ux.action.stop(ux.colorize('red', 'Failed'));
          this.error(
-            `Failed to destroy ${cluster.name}:\n${handleClusterError(destroyedCluster.error)}\n`
+            `Failed to destroy ${cluster.name}:\n${handleClusterError(destroyedCluster.error)}`
          );
       }
    }

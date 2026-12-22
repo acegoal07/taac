@@ -31,7 +31,7 @@ export default class ClusterRecreate extends Command {
 
       // Make sure some information exists
       if (!clusterData) {
-         this.error('Unable to retrieve the information about the cluster\n');
+         this.error('Unable to retrieve the information about the cluster');
       }
 
       // Destroy and delete cluster
@@ -42,7 +42,7 @@ export default class ClusterRecreate extends Command {
       } else {
          ux.action.stop(ux.colorize('red', 'Failed'));
          this.error(
-            `Failed to remove ${args.name} cluster files:\n${handleClusterError(destroyedCluster.error)}\n`
+            `Failed to remove ${args.name} cluster files:\n${handleClusterError(destroyedCluster.error)}`
          );
       }
 
@@ -113,7 +113,7 @@ export default class ClusterRecreate extends Command {
                this.error(
                   ux.colorize(
                      'red',
-                     `An error occurred while starting the cluster:\n${handleClusterError(error)}\n`
+                     `An error occurred while starting the cluster:\n${handleClusterError(error)}`
                   )
                );
             });
@@ -122,7 +122,7 @@ export default class ClusterRecreate extends Command {
          this.error(
             ux.colorize(
                'red',
-               `Failed to create a cluster:\n${handleClusterError(createdCluster.error)}\n`
+               `Failed to create a cluster:\n${handleClusterError(createdCluster.error)}`
             )
          );
       }

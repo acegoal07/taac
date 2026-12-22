@@ -64,7 +64,7 @@ export default class DestroyAll extends Command {
             this.error(
                ux.colorize(
                   'red',
-                  `Removed ${succeeded} ${succeeded === 1 ? 'cluster' : 'clusters'}, failed to remove:\n${failed.map((result) => result.name).join(', ')}\n`
+                  `Removed ${succeeded} ${succeeded === 1 ? 'cluster' : 'clusters'}, failed to remove:\n${failed.map((result) => result.name).join(', ')}`
                )
             );
          }

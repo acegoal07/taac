@@ -33,13 +33,13 @@ export default class NodeStop extends Command {
       // Check if the node exists
       if (!(await cluster.nodeExists(args.node))) {
          ux.action.stop(ux.colorize('red', 'Failed'));
-         this.error(ux.colorize('red', `Could not find the node: ${args.node}\n`));
+         this.error(ux.colorize('red', `Could not find the node ${args.node}`));
       }
 
       // Check if the node is down
       if ((await cluster.nodeStatus(args.node)) === 'down') {
          ux.action.stop(ux.colorize('red', 'Failed'));
-         this.error(ux.colorize('red', `Node ${args.node} is already off\n`));
+         this.error(ux.colorize('red', `Node ${args.node} is already off`));
       }
 
       ux.action.stop(ux.colorize('green', 'Successful'));
@@ -56,7 +56,7 @@ export default class NodeStop extends Command {
          } catch (error) {
             ux.action.stop(ux.colorize('red', 'Failed'));
             this.error(
-               ux.colorize('red', `Failed to mark the node down.\n${handleClusterError(error)}\n`)
+               ux.colorize('red', `Failed to mark the node down.\n${handleClusterError(error)}`)
             );
          }
 
@@ -84,7 +84,7 @@ export default class NodeStop extends Command {
          }
 
          this.error(
-            ux.colorize('red', `Failed to stop the node container.\n${handleClusterError(error)}\n`)
+            ux.colorize('red', `Failed to stop the node container.\n${handleClusterError(error)}`)
          );
       }
 

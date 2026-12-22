@@ -26,7 +26,7 @@ export default class ClusterDuplicate extends Command {
 
       // Make sure the target cluster exists
       if (!targetCluster.exists()) {
-         this.error(ux.colorize('red', "The targeted cluster doesn't exist\n"));
+         this.error(ux.colorize('red', "The targeted cluster doesn't exist"));
       }
 
       // Get the destination cluster
@@ -34,7 +34,7 @@ export default class ClusterDuplicate extends Command {
 
       // Make sure the destination doesn't already exist
       if (destinationCluster.exists()) {
-         this.error(ux.colorize('red', 'The destination cluster already exists\n'));
+         this.error(ux.colorize('red', 'The destination cluster already exists'));
       }
 
       // Create spinner
@@ -46,7 +46,7 @@ export default class ClusterDuplicate extends Command {
 
       // Make sure there is cluster information
       if (!clusterData) {
-         this.error(ux.colorize('red', 'Failed to retrieve cluster information\n'));
+         this.error(ux.colorize('red', 'Failed to retrieve cluster information'));
       }
 
       // Create cluster
@@ -70,7 +70,7 @@ export default class ClusterDuplicate extends Command {
          this.error(
             ux.colorize(
                'red',
-               `Failed to create a cluster:\n${handleClusterError(createdCluster.error)}\n`
+               `Failed to create a cluster:\n${handleClusterError(createdCluster.error)}`
             )
          );
       }

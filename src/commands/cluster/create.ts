@@ -66,7 +66,7 @@ export default class ClusterCreate extends Command {
 
       // Check if the cluster already exists
       if (cluster.exists()) {
-         this.error(ux.colorize('red', 'A cluster with that name already exists\n'));
+         this.error(ux.colorize('red', 'A cluster with that name already exists'));
       }
 
       this.log();
@@ -173,7 +173,7 @@ export default class ClusterCreate extends Command {
                this.error(
                   ux.colorize(
                      'red',
-                     `An error occurred while starting the cluster:\n${handleClusterError(error)}\n`
+                     `An error occurred while starting the cluster:\n${handleClusterError(error)}`
                   )
                );
             });
@@ -182,7 +182,7 @@ export default class ClusterCreate extends Command {
          this.error(
             ux.colorize(
                'red',
-               `Failed to create a cluster:\n${handleClusterError(createdCluster.error)}\n`
+               `Failed to create a cluster:\n${handleClusterError(createdCluster.error)}`
             )
          );
       }

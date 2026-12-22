@@ -58,7 +58,7 @@ export default class ClusterStart extends Command {
             this.error(
                ux.colorize(
                   'red',
-                  `An error occurred while starting the cluster:\n${handleClusterError(error)}\n`
+                  `An error occurred while starting the cluster:\n${handleClusterError(error)}`
                )
             );
          });

@@ -31,19 +31,19 @@ export default class NodeResume extends Command {
       // Check if the node exists
       if (!(await cluster.nodeExists(args.node))) {
          ux.action.stop(ux.colorize('red', 'Failed'));
-         this.error(ux.colorize('red', `Could not find the node: ${args.node}\n`));
+         this.error(ux.colorize('red', `Could not find the node ${args.node}`));
       }
 
       // Check if the node is down
       if ((await cluster.nodeStatus(args.node)) === 'down') {
          ux.action.stop(ux.colorize('red', 'Failed'));
-         this.error(ux.colorize('red', `Node ${args.node} is down\n`));
+         this.error(ux.colorize('red', `Node ${args.node} is down`));
       }
 
       // Check to see if node is already drained
       if (!(await cluster.execCommand(`scontrol show node ${args.node}`))?.out.includes('DRAIN')) {
          ux.action.stop(ux.colorize('red', 'Failed'));
-         this.error(ux.colorize('red', `Node ${args.node} is not drained\n`));
+         this.error(ux.colorize('red', `Node ${args.node} is not drained`));
       }
 
       ux.action.stop(ux.colorize('green', 'Successful'));
@@ -56,13 +56,13 @@ export default class NodeResume extends Command {
          output = await cluster.execCommand(`scontrol update NodeName=${args.node}, State=RESUME`);
       } catch (error) {
          ux.action.stop(ux.colorize('red', 'Failed'));
-         this.error(ux.colorize('red', `Failed to undrain node\n${handleClusterError(error)}\n`));
+         this.error(ux.colorize('red', `Failed to undrain node\n${handleClusterError(error)}`));
       }
 
       // If no output return an error
       if (output === undefined) {
          ux.action.stop(ux.colorize('red', 'Failed'));
-         this.error(ux.colorize('red', 'Failed to undrain node\n'));
+         this.error(ux.colorize('red', 'Failed to undrain node'));
       }
 
       // Send a success message if all succeeds

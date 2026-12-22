@@ -56,7 +56,7 @@ export default class ClusterEdit extends Command {
 
       // Make sure there is cluster information
       if (!clusterData) {
-         this.error(ux.colorize('red', 'Failed to retrieve cluster information\n'));
+         this.error(ux.colorize('red', 'Failed to retrieve cluster information'));
       }
 
       // Merge with old settings
@@ -88,7 +88,7 @@ export default class ClusterEdit extends Command {
 
       // Make sure there is at least one change
       if (!isChanged) {
-         this.error(ux.colorize('yellow', 'No changes were made\n'));
+         this.error(ux.colorize('yellow', 'No changes were made'));
       }
 
       // Copy the cluster to temp as a backup for restore on failure
@@ -105,7 +105,7 @@ export default class ClusterEdit extends Command {
             this.error(
                ux.colorize(
                   'red',
-                  `Failed to destroy cluster:\n${handleClusterError(destroy.error)}\n`
+                  `Failed to destroy cluster:\n${handleClusterError(destroy.error)}`
                )
             );
          }
@@ -113,7 +113,7 @@ export default class ClusterEdit extends Command {
          ux.action.stop(ux.colorize('green', 'Successful'));
       } catch {
          ux.action.stop(ux.colorize('red', 'Failed'));
-         this.error(ux.colorize('red', 'Failed to backup cluster\n'));
+         this.error(ux.colorize('red', 'Failed to backup cluster'));
       }
 
       // Create updated cluster
@@ -133,7 +133,7 @@ export default class ClusterEdit extends Command {
          this.error(
             ux.colorize(
                'red',
-               `Failed to update cluster with new options:\n${handleClusterError(createdCluster.error)}\n`
+               `Failed to update cluster with new options:\n${handleClusterError(createdCluster.error)}`
             )
          );
       }
