@@ -31,7 +31,7 @@ export default class InfoIndex extends Command {
       const metadata = await cluster.readMetadata();
 
       if (!json) {
-         this.error('Could not retrieve cluster information');
+         this.error('Could not retrieve cluster information\n');
       }
 
       // Cluster information

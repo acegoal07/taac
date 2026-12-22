@@ -25,7 +25,7 @@ export default class ClusterCompose extends Command {
 
       const clusterData = await readAndValidateCompose(args.file).catch((error: unknown) => {
          ux.action.stop(ux.colorize('red', 'error'));
-         this.error(ux.colorize('red', `An error has occurred:\n${handleClusterError(error)}`));
+         this.error(ux.colorize('red', `An error has occurred:\n${handleClusterError(error)}\n`));
       });
 
       ux.action.stop(ux.colorize('green', 'successful'));
@@ -50,11 +50,12 @@ export default class ClusterCompose extends Command {
 
       // Check if the cluster already exists
       if (cluster.exists()) {
-         this.error(ux.colorize('red', 'A cluster with that name already exists'));
+         this.error(ux.colorize('red', 'A cluster with that name already exists\n'));
       }
 
       // Create cluster
-      if (await cluster.create(clusterData)) {
+      const createdCluster = await cluster.create(clusterData);
+      if (createdCluster.success) {
          // Success spinner
          ux.action.stop(ux.colorize('green', 'successful'));
 
@@ -107,20 +108,27 @@ export default class ClusterCompose extends Command {
                );
             })
             .catch(async (error: unknown) => {
-               await cluster.stop();
+               try {
+                  await cluster.stop();
+               } catch {}
 
                ux.action.stop(ux.colorize('red', 'Failed'));
 
                this.error(
                   ux.colorize(
                      'red',
-                     `\nAn error occurred while starting the cluster:\n${handleClusterError(error)}`
+                     `An error occurred while starting the cluster:\n${handleClusterError(error)}\n`
                   )
                );
             });
       } else {
          ux.action.stop(ux.colorize('red', 'Failed'));
-         this.error(ux.colorize('red', 'Failed to create a cluster'));
+         this.error(
+            ux.colorize(
+               'red',
+               `Failed to create a cluster:\n${handleClusterError(createdCluster.error)}\n`
+            )
+         );
       }
    }
 }

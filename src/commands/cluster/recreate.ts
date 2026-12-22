@@ -31,23 +31,27 @@ export default class ClusterRecreate extends Command {
 
       // Make sure some information exists
       if (!clusterData) {
-         this.error('\nUnable to retrieve the information about the cluster');
+         this.error('Unable to retrieve the information about the cluster\n');
       }
 
       // Destroy and delete cluster
       ux.action.start(`Deleting the old cluster files`);
-      if (await cluster.destroy(false)) {
+      const destroyedCluster = await cluster.destroy(false);
+      if (destroyedCluster.success) {
          ux.action.stop(ux.colorize('green', 'Successful'));
       } else {
          ux.action.stop(ux.colorize('red', 'Failed'));
-         this.error(`\nFailed to remove ${args.name} cluster files\n`);
+         this.error(
+            `Failed to remove ${args.name} cluster files:\n${handleClusterError(destroyedCluster.error)}\n`
+         );
       }
 
       // Create spinner
       ux.action.start('Creating cluster');
 
       // Create cluster
-      if (await cluster.create(clusterData)) {
+      const createdCluster = await cluster.create(clusterData);
+      if (createdCluster.success) {
          // Restore metadata
          await cluster.writeMetadata(clusterMetadata);
 
@@ -100,20 +104,27 @@ export default class ClusterRecreate extends Command {
                );
             })
             .catch(async (error: unknown) => {
-               await cluster.stop();
+               try {
+                  await cluster.stop();
+               } catch {}
 
                ux.action.stop(ux.colorize('red', 'Failed'));
 
                this.error(
                   ux.colorize(
                      'red',
-                     `\nAn error occurred while starting the cluster:\n${handleClusterError(error)}`
+                     `An error occurred while starting the cluster:\n${handleClusterError(error)}\n`
                   )
                );
             });
       } else {
          ux.action.stop(ux.colorize('red', 'Failed'));
-         this.error(ux.colorize('red', 'Failed to create a cluster'));
+         this.error(
+            ux.colorize(
+               'red',
+               `Failed to create a cluster:\n${handleClusterError(createdCluster.error)}\n`
+            )
+         );
       }
    }
 }

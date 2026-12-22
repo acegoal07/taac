@@ -52,7 +52,7 @@ export default class DestroyAll extends Command {
       ux.action.start('Removing clusters');
       await Promise.all(
          clusters.map(async (cluster) => ({
-            deleted: await cluster.destroy(flags.preserve),
+            deleted: (await cluster.destroy(flags.preserve)).success,
             name: cluster.name
          }))
       ).then((results) => {

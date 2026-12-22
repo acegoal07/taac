@@ -25,5 +25,11 @@ export function handleClusterError(error: unknown): string {
       return error.err as string;
    }
 
-   return JSON.stringify(error, null, 2) ?? String(error);
+   try {
+      return JSON.stringify(error, null, 2) ?? String(error);
+   } catch {
+      // JSON.stringify throws on values it can't serialise such as circular
+      // references or BigInt so fall back to a plain string conversion
+      return String(error);
+   }
 }

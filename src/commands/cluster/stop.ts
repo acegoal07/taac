@@ -36,7 +36,7 @@ export default class ClusterStop extends Command {
             this.error(
                ux.colorize(
                   'red',
-                  `\nAn error occurred while stopping the cluster:\n${handleClusterError(error)}`
+                  `An error occurred while stopping the cluster:\n${handleClusterError(error)}\n`
                )
             );
          });

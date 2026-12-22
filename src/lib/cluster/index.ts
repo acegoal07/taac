@@ -69,13 +69,13 @@ export default class Cluster {
     * @returns Whether or not the creation was successful
     */
    async create(options: ClusterData) {
-      const isCreated = await createCluster(this, options);
+      const created = await createCluster(this, options);
 
-      if (isCreated) {
+      if (created.success) {
          this.options = options;
       }
 
-      return isCreated;
+      return created;
    }
 
    /**
@@ -84,13 +84,13 @@ export default class Cluster {
     * @returns Whether the destroying of the cluster was successful
     */
    async destroy(shouldPreserveFiles = true) {
-      const isDestroyed = await destroyCluster(this, shouldPreserveFiles);
+      const destroyed = await destroyCluster(this, shouldPreserveFiles);
 
-      if (isDestroyed && !shouldPreserveFiles) {
+      if (!shouldPreserveFiles && destroyed.success) {
          this.options = undefined;
       }
 
-      return isDestroyed;
+      return destroyed;
    }
 
    /**

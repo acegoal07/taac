@@ -14,6 +14,7 @@ import {
 import { checkCluster, checkDocker } from '../../lib/checkers.js';
 import { clusterOptions } from '../../lib/cluster-options.js';
 import Cluster from '../../lib/cluster/index.js';
+import { handleClusterError } from '../../lib/errors.js';
 import { type ClusterData } from '../../lib/schema/cluster-data.js';
 
 export default class ClusterEdit extends Command {
@@ -55,7 +56,7 @@ export default class ClusterEdit extends Command {
 
       // Make sure there is cluster information
       if (!clusterData) {
-         this.error(ux.colorize('red', 'Failed to retrieve cluster information'));
+         this.error(ux.colorize('red', 'Failed to retrieve cluster information\n'));
       }
 
       // Merge with old settings
@@ -87,7 +88,7 @@ export default class ClusterEdit extends Command {
 
       // Make sure there is at least one change
       if (!isChanged) {
-         this.error(ux.colorize('yellow', 'No changes were made'));
+         this.error(ux.colorize('yellow', 'No changes were made\n'));
       }
 
       // Copy the cluster to temp as a backup for restore on failure
@@ -97,21 +98,28 @@ export default class ClusterEdit extends Command {
 
       try {
          await cp(cluster.path, backupPath, { recursive: true });
-         if (!(await cluster.destroy(false))) {
+         const destroy = await cluster.destroy(false);
+         if (!destroy.success) {
             await rm(backupPath, { force: true, recursive: true });
             ux.action.stop(ux.colorize('red', 'Failed'));
-            this.error(ux.colorize('red', 'Failed to destroy cluster'));
+            this.error(
+               ux.colorize(
+                  'red',
+                  `Failed to destroy cluster:\n${handleClusterError(destroy.error)}\n`
+               )
+            );
          }
 
          ux.action.stop(ux.colorize('green', 'Successful'));
       } catch {
          ux.action.stop(ux.colorize('red', 'Failed'));
-         this.error(ux.colorize('red', 'Failed to backup cluster'));
+         this.error(ux.colorize('red', 'Failed to backup cluster\n'));
       }
 
       // Create updated cluster
       ux.action.start('Updating cluster with new options');
-      if (await cluster.create(updatedCluster)) {
+      const createdCluster = await cluster.create(updatedCluster);
+      if (createdCluster.success) {
          await cluster.writeMetadata(clusterMetadata);
          await rm(backupPath, { force: true, recursive: true });
          ux.action.stop(ux.colorize('green', 'Successful'));
@@ -122,7 +130,12 @@ export default class ClusterEdit extends Command {
          await cp(backupPath, cluster.path, { recursive: true });
          await rm(backupPath, { force: true, recursive: true });
          ux.action.stop(ux.colorize('red', 'Failed'));
-         this.error(ux.colorize('red', 'Failed to update cluster with new options'));
+         this.error(
+            ux.colorize(
+               'red',
+               `Failed to update cluster with new options:\n${handleClusterError(createdCluster.error)}\n`
+            )
+         );
       }
    }
 }

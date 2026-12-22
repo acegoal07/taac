@@ -38,12 +38,12 @@ export default class ClusterExecute extends Command {
       } catch (error) {
          ux.action.stop(ux.colorize('red', 'Failed'));
          const message = handleClusterError(error);
-         this.error(ux.colorize('red', `Failed to execute command.\n${message}`));
+         this.error(ux.colorize('red', `Failed to execute command\n${message}\n`));
       }
 
       if (commandOutput === undefined) {
          ux.action.stop(ux.colorize('red', 'Failed'));
-         this.error(ux.colorize('red', 'Failed to execute command'));
+         this.error(ux.colorize('red', 'Failed to execute command\n'));
       }
 
       // Success spinner

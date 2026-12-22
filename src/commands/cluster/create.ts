@@ -66,7 +66,7 @@ export default class ClusterCreate extends Command {
 
       // Check if the cluster already exists
       if (cluster.exists()) {
-         this.error(ux.colorize('red', 'A cluster with that name already exists'));
+         this.error(ux.colorize('red', 'A cluster with that name already exists\n'));
       }
 
       this.log();
@@ -75,43 +75,43 @@ export default class ClusterCreate extends Command {
       ux.action.start('Creating cluster');
 
       // Create cluster
-      if (
-         await cluster.create({
-            commands: Array.isArray(flags.commands)
-               ? [...new Set(flags.commands.filter((item) => item.trim().length > 0))]
-               : flags.commands,
-            database: flags.database,
-            module: flags.module,
-            name: flags.name,
-            nodes: [
-               {
-                  count: flags.nodes,
-                  cpus: flags.cpus,
-                  memory: flags.memory,
-                  prefix: clusterOptions.nodes.prefix.default
-               }
-            ],
-            packages: Array.isArray(flags.packages)
-               ? [...new Set(flags.packages.filter((item) => item.trim().length > 0))]
-               : flags.packages,
-            partitions: [
-               {
-                  default: true,
-                  name: clusterOptions.partitions.name.default,
-                  nodes: Array.from({ length: flags.nodes }, (_, i) =>
-                     createNodeName(i + 1, clusterOptions.nodes.prefix.default)
-                  )
-               }
-            ],
-            port: flags.port,
-            users: [
-               {
-                  sudo: true,
-                  username: clusterOptions.users.username.default
-               }
-            ]
-         })
-      ) {
+      const createdCluster = await cluster.create({
+         commands: Array.isArray(flags.commands)
+            ? [...new Set(flags.commands.filter((item) => item.trim().length > 0))]
+            : flags.commands,
+         database: flags.database,
+         module: flags.module,
+         name: flags.name,
+         nodes: [
+            {
+               count: flags.nodes,
+               cpus: flags.cpus,
+               memory: flags.memory,
+               prefix: clusterOptions.nodes.prefix.default
+            }
+         ],
+         packages: Array.isArray(flags.packages)
+            ? [...new Set(flags.packages.filter((item) => item.trim().length > 0))]
+            : flags.packages,
+         partitions: [
+            {
+               default: true,
+               name: clusterOptions.partitions.name.default,
+               nodes: Array.from({ length: flags.nodes }, (_, i) =>
+                  createNodeName(i + 1, clusterOptions.nodes.prefix.default)
+               )
+            }
+         ],
+         port: flags.port,
+         users: [
+            {
+               sudo: true,
+               username: clusterOptions.users.username.default
+            }
+         ]
+      });
+
+      if (createdCluster.success) {
          // Success spinner
          ux.action.stop(ux.colorize('green', 'successful'));
 
@@ -164,20 +164,27 @@ export default class ClusterCreate extends Command {
                );
             })
             .catch(async (error: unknown) => {
-               await cluster.stop();
+               try {
+                  await cluster.stop();
+               } catch {}
 
                ux.action.stop(ux.colorize('red', 'Failed'));
 
                this.error(
                   ux.colorize(
                      'red',
-                     `\nAn error occurred while starting the cluster:\n${handleClusterError(error)}`
+                     `An error occurred while starting the cluster:\n${handleClusterError(error)}\n`
                   )
                );
             });
       } else {
          ux.action.stop(ux.colorize('red', 'Failed'));
-         this.error(ux.colorize('red', 'Failed to create a cluster'));
+         this.error(
+            ux.colorize(
+               'red',
+               `Failed to create a cluster:\n${handleClusterError(createdCluster.error)}\n`
+            )
+         );
       }
    }
 }

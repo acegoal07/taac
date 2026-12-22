@@ -101,7 +101,7 @@ export async function clusterExecCommand(
 export async function destroyCluster(
    cluster: Cluster,
    shouldPreserveFiles = true
-): Promise<boolean> {
+): Promise<{ error: unknown; success: false } | { success: true }> {
    try {
       // Take down the cluster container and delete it
       await down({
@@ -117,8 +117,8 @@ export async function destroyCluster(
          });
       }
 
-      return true;
-   } catch {
-      return false;
+      return { success: true };
+   } catch (error) {
+      return { error, success: false };
    }
 }

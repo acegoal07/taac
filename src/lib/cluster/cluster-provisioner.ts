@@ -15,7 +15,10 @@ import { createKeyPair, createNodeName } from '../util.js';
  * @param options The cluster options
  * @returns Whether or not the creation was successful
  */
-export async function createCluster(cluster: Cluster, options: ClusterData): Promise<boolean> {
+export async function createCluster(
+   cluster: Cluster,
+   options: ClusterData
+): Promise<{ error: unknown; success: false } | { success: true }> {
    try {
       // Path to authorised keys file
       const authorizedKeys = path.join(cluster.path, 'authorized_keys');
@@ -105,13 +108,13 @@ export async function createCluster(cluster: Cluster, options: ClusterData): Pro
       // Create metadata file
       await cluster.writeMetadata({ createdAt: new Date(), lastStarted: null, timesLaunched: 0 });
 
-      return true;
-   } catch {
+      return { success: true };
+   } catch (error) {
       await rm(cluster.path, {
          force: true,
          recursive: true
       });
 
-      return false;
+      return { error, success: false };
    }
 }

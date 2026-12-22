@@ -36,10 +36,10 @@ export default class SshIndex extends Command {
       if (!connectionInfo) {
          if (flags.user) {
             this.error(
-               ux.colorize('red', `No user with the username ${flags.user} exists on the cluster`)
+               ux.colorize('red', `No user with the username ${flags.user} exists on the cluster\n`)
             );
          } else {
-            this.error(ux.colorize('red', `No user could be found from the cluster`));
+            this.error(ux.colorize('red', `No user could be found from the cluster\n`));
          }
       }
 
