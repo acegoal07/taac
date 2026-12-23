@@ -9,7 +9,12 @@ import { readAndValidateCompose } from '../../lib/cluster-compose-loader.js';
 import Cluster from '../../lib/cluster/index.js';
 import { handleClusterError } from '../../lib/errors.js';
 
-const composeFileNames = ['clustercompose.yaml', 'clustercompose.yml', 'cluster-compose.yaml', 'cluster-compose.yml'];
+const composeFileNames = [
+   'clustercompose.yaml',
+   'clustercompose.yml',
+   'cluster-compose.yaml',
+   'cluster-compose.yml'
+];
 
 export default class ClusterCompose extends Command {
    static override readonly args = {
@@ -132,16 +137,16 @@ export default class ClusterCompose extends Command {
                      'green',
                      `\n${cluster.name} has been started and can now be connected to using:\ntaac ssh ${cluster.name}\n`
                   ) +
-                  ux.colorize(
-                     'yellow',
-                     '\nSome nodes might still be starting so might not be accessible straight away\n'
-                  )
+                     ux.colorize(
+                        'yellow',
+                        '\nSome nodes might still be starting so might not be accessible straight away\n'
+                     )
                );
             })
             .catch(async (error: unknown) => {
                try {
                   await cluster.stop();
-               } catch { }
+               } catch {}
 
                ux.action.stop(ux.colorize('red', 'Failed'));
 
