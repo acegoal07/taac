@@ -55,7 +55,7 @@ export default class NodeDrain extends Command {
       let output;
       try {
          output = await cluster.execCommand(
-            `scontrol update NodeName=${args.node}, State=DRAIN Reason="taac"`
+            `scontrol update NodeName=${args.node} State=DRAIN Reason=taac`
          );
       } catch (error) {
          ux.action.stop(ux.colorize('red', 'Failed'));
