@@ -139,7 +139,7 @@ $ npm install -g @acegoal07/taac
 $ taac COMMAND
 running command...
 $ taac (--version)
-@acegoal07/taac/2.0.0 darwin-arm64 node-v26.15.1
+@acegoal07/taac/2.0.0 linux-x64 node-v24.24.0
 $ taac --help [COMMAND]
 USAGE
   $ taac COMMAND
