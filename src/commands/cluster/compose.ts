@@ -1,4 +1,6 @@
 import { Command, ux } from '@oclif/core';
+import { readdir } from 'node:fs/promises';
+import path from 'node:path';
 
 import { fileArg } from '../../args/index.js';
 import { autostartFlag, dryRunFlag } from '../../flags/index.js';
@@ -7,9 +9,18 @@ import { readAndValidateCompose } from '../../lib/cluster-compose-loader.js';
 import Cluster from '../../lib/cluster/index.js';
 import { handleClusterError } from '../../lib/errors.js';
 
+const composeFileNames = ['clustercompose.yaml', 'clustercompose.yml', 'cluster-compose.yaml', 'cluster-compose.yml'];
+
 export default class ClusterCompose extends Command {
-   static override readonly args = { file: fileArg() };
-   static override readonly description = 'Creates a cluster using the compose file provided';
+   static override readonly args = {
+      file: fileArg({
+         description:
+            'The compose file path (defaults to a cluster compose file in the current directory)',
+         required: false
+      })
+   };
+
+   static override readonly description = 'Creates a cluster using a compose file';
    static override readonly flags = {
       autostart: autostartFlag({ default: false }),
       dryrun: dryRunFlag({ default: false })
@@ -20,10 +31,30 @@ export default class ClusterCompose extends Command {
 
       this.log();
 
+      // Get compose file path if its available
+      const composeFile =
+         args.file ??
+         (await readdir(process.cwd(), { withFileTypes: true }).then((entries) => {
+            const file = composeFileNames
+               .map((name) =>
+                  entries.find((entry) => entry.isFile() && entry.name.toLowerCase() === name)
+               )
+               .find((entry) => entry !== undefined);
+
+            return file ? path.resolve(file.name) : undefined;
+         }));
+
+      // If there is no provided or specified file return error
+      if (!composeFile) {
+         this.error(
+            `No compose file was provided and none of these files were found in the current directory: ${composeFileNames.join(', ')}`
+         );
+      }
+
       // Check the compose
       ux.action.start('Checking compose');
 
-      const clusterData = await readAndValidateCompose(args.file).catch((error: unknown) => {
+      const clusterData = await readAndValidateCompose(composeFile).catch((error: unknown) => {
          ux.action.stop(ux.colorize('red', 'error'));
          this.error(ux.colorize('red', `An error has occurred:\n${handleClusterError(error)}`));
       });
@@ -35,7 +66,7 @@ export default class ClusterCompose extends Command {
          this.log(
             ux.colorize(
                'green',
-               `\nCluster configuration valid\n\nTo create this cluster run:\ntaac ${['cluster:compose', args.file, ...(flags.autostart ? ['-a'] : [])].join(' ')}\n`
+               `\nCluster configuration valid\n\nTo create this cluster run:\ntaac ${['cluster:compose', composeFile, ...(flags.autostart ? ['-a'] : [])].join(' ')}\n`
             )
          );
 
@@ -101,16 +132,16 @@ export default class ClusterCompose extends Command {
                      'green',
                      `\n${cluster.name} has been started and can now be connected to using:\ntaac ssh ${cluster.name}\n`
                   ) +
-                     ux.colorize(
-                        'yellow',
-                        '\nSome nodes might still be starting so might not be accessible straight away\n'
-                     )
+                  ux.colorize(
+                     'yellow',
+                     '\nSome nodes might still be starting so might not be accessible straight away\n'
+                  )
                );
             })
             .catch(async (error: unknown) => {
                try {
                   await cluster.stop();
-               } catch {}
+               } catch { }
 
                ux.action.stop(ux.colorize('red', 'Failed'));
 

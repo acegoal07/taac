@@ -51,6 +51,8 @@ npm i -g @acegoal07/taac
 
 For more complex cluster specifications, use `cluster:compose`. This takes in a YAML file, and creates a cluster from it.
 
+> **Note:** The compose file can be called anything and point the compose command to it, but if you want the compose command to automatically find it, name it `cluster-compose.yaml` or `clustercompose.yaml` and place it in the current working directory.
+
 The following is the structure of the compose file with example values:
 
 cluster-compose.yaml
@@ -137,7 +139,7 @@ $ npm install -g @acegoal07/taac
 $ taac COMMAND
 running command...
 $ taac (--version)
-@acegoal07/taac/1.1.8 linux-x64 node-v24.24.0
+@acegoal07/taac/2.0.0 darwin-arm64 node-v26.15.1
 $ taac --help [COMMAND]
 USAGE
   $ taac COMMAND
@@ -149,7 +151,7 @@ USAGE
 
 <!-- commands -->
 * [`taac autocomplete [SHELL]`](#taac-autocomplete-shell)
-* [`taac cluster:compose FILE`](#taac-clustercompose-file)
+* [`taac cluster:compose [FILE]`](#taac-clustercompose-file)
 * [`taac cluster:create`](#taac-clustercreate)
 * [`taac cluster:duplicate TARGET DESTINATION`](#taac-clusterduplicate-target-destination)
 * [`taac cluster:edit NAME`](#taac-clusteredit-name)
@@ -201,23 +203,23 @@ EXAMPLES
   $ taac autocomplete --refresh-cache
 ```
 
-## `taac cluster:compose FILE`
+## `taac cluster:compose [FILE]`
 
-Creates a cluster using the compose file provided
+Creates a cluster using a compose file
 
 ```
 USAGE
-  $ taac cluster:compose FILE [-a] [-D]
+  $ taac cluster:compose [FILE] [-a] [-D]
 
 ARGUMENTS
-  FILE  The file path
+  [FILE]  The compose file path (defaults to a cluster compose file in the current directory)
 
 FLAGS
   -D, --dryrun     If the command should be run as a dry run
   -a, --autostart  Whether to autostart the cluster
 
 DESCRIPTION
-  Creates a cluster using the compose file provided
+  Creates a cluster using a compose file
 ```
 
 ## `taac cluster:create`
