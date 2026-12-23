@@ -53,7 +53,7 @@ export default class NodeResume extends Command {
 
       let output;
       try {
-         output = await cluster.execCommand(`scontrol update NodeName=${args.node}, State=RESUME`);
+         output = await cluster.execCommand(`scontrol update NodeName=${args.node} State=RESUME`);
       } catch (error) {
          ux.action.stop(ux.colorize('red', 'Failed'));
          this.error(ux.colorize('red', `Failed to undrain node\n${handleClusterError(error)}`));
